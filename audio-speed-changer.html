@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#f7f9fc">
+  <title>Điều chỉnh tốc độ âm thanh - Tool-web</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    :root{--blue:#2563eb;--ink:#172033;--muted:#64748b;--line:#e2e8f0}
+    *{box-sizing:border-box}
+    body{margin:0;background:#f7f9fc;color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+    .topbar{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.94);backdrop-filter:blur(14px);border-bottom:1px solid #e8edf4}
+    .wrap{max-width:1500px;margin:auto;padding:0 28px}
+    .navlink{padding:10px 14px;border-radius:14px;color:#475569;font-weight:600;white-space:nowrap}
+    .navlink.active{background:#eff6ff;color:#2563eb}
+    .panel{background:#fff;border:1px solid var(--line);border-radius:20px;box-shadow:0 5px 20px rgba(15,23,42,.025)}
+    .soft{background:#f8fafc;border:1px solid #e7edf5;border-radius:16px}
+    .upload{border:2px dashed #cbd5e1;border-radius:18px;background:linear-gradient(145deg,#fbfdff,#f7faff);transition:.2s}
+    .upload.drag{border-color:#2563eb;background:#eff6ff}
+    .btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;padding:12px 19px;border-radius:13px;font-weight:650;transition:.18s}
+    .btn-primary{background:#2563eb;color:#fff;box-shadow:0 6px 14px rgba(37,99,235,.16)}
+    .btn-primary:hover{background:#1d4ed8;transform:translateY(-1px)}
+    .btn-light{background:#f1f5f9;color:#1e293b}
+    .btn-light:hover{background:#e8eef6}
+    .field{width:100%;border:1px solid #dbe2ea;border-radius:13px;padding:12px 14px;background:white;outline:none}
+    .field:focus{border-color:#60a5fa;box-shadow:0 0 0 4px rgba(59,130,246,.12)}
+    input[type=range]{accent-color:#2563eb;width:100%;cursor:pointer}
+    .preset{border:1px solid #dce4ef;background:white;color:#475569;border-radius:12px;padding:9px 14px;font-weight:600}
+    .preset.active,.preset:hover{border-color:#93c5fd;background:#eff6ff;color:#1d4ed8}
+    .tool-card{border:1px solid #e2e8f0;border-radius:18px;padding:20px;background:white;transition:.2s}
+    .tool-card:hover{border-color:#93c5fd;box-shadow:0 8px 20px rgba(15,23,42,.06);transform:translateY(-2px)}
+    .iconbox{width:48px;height:48px;border-radius:15px;background:#dbeafe;color:#2563eb;display:grid;place-items:center}
+    .toast{position:fixed;right:24px;bottom:24px;z-index:50;padding:13px 18px;border-radius:13px;background:#172033;color:white;box-shadow:0 10px 30px #0f172a30;opacity:0;transform:translateY(12px);pointer-events:none;transition:.25s}
+    .toast.show{opacity:1;transform:translateY(0)}
+    .wave{height:56px;display:flex;align-items:center;gap:3px;overflow:hidden}
+    .wave span{display:block;width:4px;min-width:3px;border-radius:8px;background:linear-gradient(180deg,#60a5fa,#2563eb);opacity:.8}
+    .dark{background:#0f172a;color:#e2e8f0}
+    .dark .topbar,.dark .panel,.dark .tool-card{background:#172033;border-color:#334155}
+    .dark .navlink{color:#cbd5e1}.dark .navlink.active{background:#1e3a8a;color:#bfdbfe}
+    .dark .soft,.dark .upload{background:#1e293b;border-color:#475569}
+    .dark .field,.dark .preset{background:#0f172a;border-color:#475569;color:#e2e8f0}
+    .dark .text-slate-500,.dark .text-slate-600,.dark .text-slate-700{color:#a8b5c8!important}
+    .dark .btn-light{background:#334155;color:#e2e8f0}
+    @media(max-width:900px){.wrap{padding:0 16px}.desktop-nav{display:none}.layout{grid-template-columns:1fr!important}.side{order:2}.main{order:1}}
+  </style>
+</head>
+<body>
+<header class="topbar">
+  <div class="wrap h-[76px] flex items-center justify-between gap-5">
+    <a href="#" class="flex items-center gap-3 text-2xl font-extrabold text-blue-600"><i data-lucide="wrench" class="w-8 h-8"></i>Tool-web</a>
+    <nav class="desktop-nav flex items-center gap-1">
+      <a class="navlink" href="#">Trang chủ</a><a class="navlink active" href="#">Công cụ</a>
+      <a class="navlink" href="#">Danh mục</a><a class="navlink" href="#">Bài viết</a>
+      <a class="navlink" href="#">Yêu thích</a><a class="navlink" href="#">Giới thiệu</a><a class="navlink" href="#">Liên hệ</a>
+    </nav>
+    <div class="flex items-center gap-3">
+      <div class="hidden sm:flex items-center gap-2 bg-slate-100 rounded-full px-4 py-2 text-slate-400"><i data-lucide="search" class="w-4 h-4"></i><span class="text-sm">Tìm kiếm công cụ...</span></div>
+      <button id="themeBtn" class="p-2 rounded-xl text-slate-500 hover:bg-slate-100" title="Đổi giao diện"><i data-lucide="moon"></i></button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap py-10">
+  <div class="text-sm text-slate-500 mb-9 flex items-center gap-3"><a href="#">Trang chủ</a><span>/</span><a href="#">Công cụ âm thanh & video</a><span>/</span><b class="text-slate-900">Điều chỉnh tốc độ âm thanh</b></div>
+  <div class="mb-5 text-sm text-slate-500">Thuộc danh mục <span class="ml-2 rounded-full bg-blue-50 text-blue-600 px-3 py-1 font-semibold">Âm thanh & Video</span></div>
+  <div class="flex items-center gap-5 mb-4">
+    <div class="iconbox !w-16 !h-16"><i data-lucide="audio-waveform" class="w-8 h-8"></i></div>
+    <div class="min-w-0"><div class="flex items-center gap-3 flex-wrap"><h1 class="text-3xl md:text-4xl font-extrabold tracking-tight">Điều chỉnh tốc độ âm thanh</h1><button id="favBtn" class="p-3 rounded-xl bg-slate-100 text-slate-400 hover:text-rose-500" title="Thêm yêu thích"><i data-lucide="heart"></i></button></div><p class="text-lg text-slate-500 mt-1">Tăng hoặc giảm tốc độ phát của tệp âm thanh theo ý muốn</p></div>
+  </div>
+  <p class="text-slate-600 leading-7 mb-5">Thay đổi tốc độ phát âm thanh từ 0,25 lần đến 3 lần. Bạn có thể nghe thử ngay trên trình duyệt và xuất kết quả thành tệp WAV. Tệp âm thanh được xử lý trực tiếp trên thiết bị của bạn.</p>
+  <div class="flex gap-2 mb-7 text-slate-300" aria-label="Đánh giá"><i data-lucide="star"></i><i data-lucide="star"></i><i data-lucide="star"></i><i data-lucide="star"></i><i data-lucide="star"></i></div>
+  <div class="soft px-5 py-4 mb-3 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-slate-600">
+    <span class="flex items-center gap-2"><i data-lucide="shield-check" class="w-4 h-4 text-green-600"></i>Kết nối an toàn</span><span class="text-slate-300">|</span>
+    <span class="flex items-center gap-2"><i data-lucide="flask-conical" class="w-4 h-4 text-green-600"></i>Xử lý trực tiếp trên trình duyệt</span>
+    <p class="w-full text-base">Tệp của bạn không được tải lên máy chủ. Chỉ trình duyệt trên thiết bị này xử lý âm thanh.</p>
+  </div>
+
+  <div class="layout grid grid-cols-[minmax(0,1fr)_330px] gap-8 items-start mt-7">
+    <section class="main">
+      <div class="panel p-5 md:p-7">
+        <input id="fileInput" type="file" accept="audio/*,.mp3,.wav,.ogg,.m4a,.aac,.flac,.webm" class="hidden">
+        <div id="dropArea" class="upload min-h-[205px] flex flex-col items-center justify-center text-center p-7 cursor-pointer">
+          <div class="iconbox mb-4"><i data-lucide="upload" class="w-6 h-6"></i></div>
+          <h2 class="text-lg font-bold text-blue-600">Chọn tệp âm thanh</h2>
+          <p class="text-slate-500 mt-1">Kéo thả tệp vào đây hoặc nhấn để chọn</p>
+          <p class="text-sm text-slate-400 mt-2">Hỗ trợ MP3, WAV, OGG, M4A, AAC và một số định dạng khác</p>
+          <button type="button" class="btn btn-primary mt-5" id="chooseBtn"><i data-lucide="folder-open" class="w-4 h-4"></i>Chọn tệp</button>
+        </div>
+
+        <div id="editor" class="hidden mt-6">
+          <div class="soft p-4 flex items-center gap-3">
+            <div class="iconbox shrink-0"><i data-lucide="file-audio"></i></div>
+            <div class="min-w-0 flex-1"><div id="fileName" class="font-bold truncate"></div><div id="fileInfo" class="text-sm text-slate-500 mt-1"></div></div>
+            <button id="removeBtn" class="p-2 rounded-lg hover:bg-slate-200 text-slate-500" title="Xóa tệp"><i data-lucide="x"></i></button>
+          </div>
+
+          <div class="mt-7">
+            <div class="flex items-center justify-between gap-3 mb-3"><label class="font-bold">Tốc độ phát</label><div class="rounded-xl bg-blue-50 text-blue-700 px-4 py-2 font-extrabold"><span id="speedValue">1,00</span>x</div></div>
+            <input id="speedRange" type="range" min="0.25" max="3" step="0.05" value="1">
+            <div class="flex justify-between text-xs text-slate-400 mt-1"><span>0,25x · Chậm</span><span>1x · Bình thường</span><span>3x · Nhanh</span></div>
+            <div class="flex flex-wrap gap-2 mt-5">
+              <button class="preset" data-speed="0.5">0,5x</button><button class="preset" data-speed="0.75">0,75x</button><button class="preset active" data-speed="1">1x</button><button class="preset" data-speed="1.25">1,25x</button><button class="preset" data-speed="1.5">1,5x</button><button class="preset" data-speed="2">2x</button><button class="preset" data-speed="3">3x</button>
+            </div>
+          </div>
+
+          <div class="soft p-4 mt-7">
+            <div class="flex items-center justify-between gap-3 mb-3"><span class="font-semibold">Nghe thử âm thanh</span><span id="playStatus" class="text-sm text-slate-500">Sẵn sàng phát</span></div>
+            <div class="wave mb-3" id="wave"></div>
+            <audio id="audioPlayer" controls class="w-full"></audio>
+            <div class="flex flex-wrap items-center justify-between gap-3 mt-3">
+              <span class="text-sm text-slate-500">Tốc độ nghe thử được áp dụng ngay khi thay đổi</span>
+              <button id="playBtn" class="btn btn-light"><i data-lucide="play" class="w-4 h-4"></i>Phát / Tạm dừng</button>
+            </div>
+          </div>
+          <div class="mt-6 flex flex-wrap gap-3">
+            <button id="exportBtn" class="btn btn-primary"><i data-lucide="download" class="w-4 h-4"></i>Xuất tệp âm thanh</button>
+            <button id="resetBtn" class="btn btn-light"><i data-lucide="rotate-ccw" class="w-4 h-4"></i>Đặt lại</button>
+          </div>
+          <p class="text-xs text-slate-400 mt-3">Lưu ý: Tệp WAV xuất ra sẽ thay đổi cao độ theo tốc độ mới. Quá trình xuất có thể mất thời gian với tệp dài.</p>
+        </div>
+
+        <div class="soft p-4 mt-6">
+          <h3 class="font-bold mb-2">Cách sử dụng</h3>
+          <ul class="text-sm text-slate-600 space-y-2 list-disc pl-5">
+            <li>Tải lên một tệp âm thanh từ thiết bị.</li><li>Kéo thanh trượt hoặc chọn mức tốc độ có sẵn.</li><li>Nhấn phát để nghe thử kết quả.</li><li>Chọn “Xuất tệp âm thanh” để lưu về máy.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-3 my-7 text-slate-500"><span>Thao tác:</span><button id="shareBtn" class="btn bg-white border border-slate-200 text-slate-700"><i data-lucide="share-2" class="w-4 h-4"></i>Chia sẻ</button></div>
+      <div class="panel p-6 md:p-7 mb-6">
+        <h2 class="text-2xl font-extrabold mb-5">Hướng dẫn sử dụng</h2>
+        <ol class="space-y-4 text-slate-600">
+          <li class="flex gap-4"><span class="w-7 h-7 rounded-full bg-blue-100 text-blue-700 grid place-items-center font-bold text-sm shrink-0">1</span>Chọn hoặc kéo thả tệp âm thanh vào khung tải lên.</li>
+          <li class="flex gap-4"><span class="w-7 h-7 rounded-full bg-blue-100 text-blue-700 grid place-items-center font-bold text-sm shrink-0">2</span>Điều chỉnh tốc độ bằng thanh trượt hoặc các nút gợi ý.</li>
+          <li class="flex gap-4"><span class="w-7 h-7 rounded-full bg-blue-100 text-blue-700 grid place-items-center font-bold text-sm shrink-0">3</span>Nghe thử để kiểm tra âm thanh sau khi thay đổi.</li>
+          <li class="flex gap-4"><span class="w-7 h-7 rounded-full bg-blue-100 text-blue-700 grid place-items-center font-bold text-sm shrink-0">4</span>Xuất và tải tệp WAV đã được điều chỉnh về thiết bị.</li>
+        </ol>
+      </div>
+      <div class="panel p-6 md:p-7">
+        <h2 class="text-2xl font-extrabold mb-4">Tính năng nổi bật</h2>
+        <ul class="grid sm:grid-cols-2 gap-3 text-slate-600">
+          <li class="flex gap-2"><i data-lucide="check" class="text-green-500"></i>Điều chỉnh từ 0,25x đến 3x</li>
+          <li class="flex gap-2"><i data-lucide="check" class="text-green-500"></i>Nghe thử trực tiếp</li>
+          <li class="flex gap-2"><i data-lucide="check" class="text-green-500"></i>Hỗ trợ nhiều định dạng âm thanh</li>
+          <li class="flex gap-2"><i data-lucide="check" class="text-green-500"></i>Xuất kết quả thành tệp WAV</li>
+          <li class="flex gap-2"><i data-lucide="check" class="text-green-500"></i>Không cần cài đặt phần mềm</li>
+          <li class="flex gap-2"><i data-lucide="check" class="text-green-500"></i>Xử lý ngay trên trình duyệt</li>
+        </ul>
+      </div>
+    </section>
+
+    <aside class="side">
+      <h3 class="font-bold text-slate-500 tracking-wide mb-4">CÔNG CỤ LIÊN QUAN</h3>
+      <div class="space-y-4">
+        <a href="#" class="tool-card block"><div class="iconbox mb-4"><i data-lucide="scissors"></i></div><b class="block mb-1">Cắt âm thanh</b><span class="text-sm text-slate-500">Cắt và lấy đoạn âm thanh theo thời lượng mong muốn</span></a>
+        <a href="#" class="tool-card block"><div class="iconbox mb-4"><i data-lucide="combine"></i></div><b class="block mb-1">Ghép âm thanh</b><span class="text-sm text-slate-500">Kết hợp nhiều tệp âm thanh thành một tệp</span></a>
+        <a href="#" class="tool-card block"><div class="iconbox mb-4"><i data-lucide="file-audio"></i></div><b class="block mb-1">Chuyển đổi định dạng âm thanh</b><span class="text-sm text-slate-500">Chuyển đổi giữa các định dạng âm thanh phổ biến</span></a>
+        <a href="#" class="tool-card block"><div class="iconbox mb-4"><i data-lucide="volume-2"></i></div><b class="block mb-1">Tăng âm lượng</b><span class="text-sm text-slate-500">Tăng hoặc giảm âm lượng của tệp âm thanh</span></a>
+      </div>
+      <div class="panel p-5 mt-5"><h3 class="font-bold mb-2">Lưu ý về quyền riêng tư</h3><p class="text-sm text-slate-500 leading-6">Tệp âm thanh được đọc và xử lý trong trình duyệt. Công cụ không tự động gửi tệp của bạn lên máy chủ.</p></div>
+    </aside>
+  </div>
+</main>
+<footer class="border-t border-slate-200 mt-12 py-7 text-center text-sm text-slate-500">© 2026 Tool-web. Công cụ trực tuyến miễn phí và dễ sử dụng.</footer>
+<div id="toast" class="toast"></div>
+
+<script>
+  lucide.createIcons();
+  const $ = id => document.getElementById(id);
+  const fileInput=$('fileInput'), dropArea=$('dropArea'), editor=$('editor'), audio=$('audioPlayer');
+  let currentFile=null, objectUrl=null, audioBuffer=null, audioContext=null, currentSpeed=1, toastTimer;
+  function notify(message){const t=$('toast');t.textContent=message;t.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),2800)}
+  function fmtBytes(bytes){if(bytes<1024)return bytes+' B';if(bytes<1048576)return (bytes/1024).toFixed(1)+' KB';return (bytes/1048576).toFixed(2)+' MB'}
+  function fmtTime(sec){if(!Number.isFinite(sec))return '—';const m=Math.floor(sec/60),s=Math.floor(sec%60);return `${m}:${String(s).padStart(2,'0')}`}
+  function drawWave(){const w=$('wave');w.innerHTML='';for(let i=0;i<105;i++){const b=document.createElement('span');const h=10+Math.abs(Math.sin(i*.37)*Math.cos(i*.13))*42;b.style.height=h+'px';w.appendChild(b)}}
+  function setSpeed(v){currentSpeed=Number(v);$('speedRange').value=currentSpeed;$('speedValue').textContent=currentSpeed.toFixed(2).replace('.',',');audio.playbackRate=currentSpeed;document.querySelectorAll('.preset').forEach(b=>b.classList.toggle('active',Number(b.dataset.speed)===currentSpeed))}
+  async function loadFile(file){
+    if(!file)return;
+    if(!file.type.startsWith('audio/')&&!/\.(mp3|wav|ogg|m4a|aac|flac|webm)$/i.test(file.name)){notify('Vui lòng chọn một tệp âm thanh hợp lệ.');return}
+    currentFile=file;if(objectUrl)URL.revokeObjectURL(objectUrl);objectUrl=URL.createObjectURL(file);audio.src=objectUrl;
+    $('fileName').textContent=file.name;$('fileInfo').textContent=fmtBytes(file.size)+' · Đang đọc thông tin âm thanh...';
+    dropArea.classList.add('hidden');editor.classList.remove('hidden');setSpeed(1);drawWave();
+    try{
+      const AC=window.AudioContext||window.webkitAudioContext;if(!AC)throw new Error('Trình duyệt không hỗ trợ xử lý âm thanh');
+      if(!audioContext)audioContext=new AC();
+      const data=await file.arrayBuffer();audioBuffer=await audioContext.decodeAudioData(data.slice(0));
+      $('fileInfo').textContent=fmtBytes(file.size)+' · '+audioBuffer.numberOfChannels+' kênh · '+fmtTime(audioBuffer.duration);
+      notify('Đã tải tệp âm thanh thành công.');
+    }catch(e){audioBuffer=null;$('fileInfo').textContent=fmtBytes(file.size)+' · Không thể đọc tệp để xuất WAV';notify('Không thể giải mã tệp này. Hãy thử tệp MP3 hoặc WAV khác.')}
+  }
+  $('chooseBtn').addEventListener('click',e=>{e.stopPropagation();fileInput.click()});
+  dropArea.addEventListener('click',()=>fileInput.click());
+  fileInput.addEventListener('change',e=>loadFile(e.target.files[0]));
+  ['dragenter','dragover'].forEach(ev=>dropArea.addEventListener(ev,e=>{e.preventDefault();dropArea.classList.add('drag')}));
+  ['dragleave','drop'].forEach(ev=>dropArea.addEventListener(ev,e=>{e.preventDefault();dropArea.classList.remove('drag')}));
+  dropArea.addEventListener('drop',e=>loadFile(e.dataTransfer.files[0]));
+  document.querySelectorAll('.preset').forEach(b=>b.addEventListener('click',()=>setSpeed(b.dataset.speed)));
+  $('speedRange').addEventListener('input',e=>setSpeed(e.target.value));
+  $('playBtn').addEventListener('click',async()=>{if(!currentFile)return;if(audio.paused){try{await audio.play();$('playStatus').textContent='Đang phát'}catch(e){notify('Không thể phát tệp âm thanh.')}}else{audio.pause();$('playStatus').textContent='Đã tạm dừng'}});
+  audio.addEventListener('play',()=>$('playStatus').textContent='Đang phát');
+  audio.addEventListener('pause',()=>$('playStatus').textContent='Đã tạm dừng');
+  audio.addEventListener('ended',()=>$('playStatus').textContent='Đã phát xong');
+  function audioBufferToWav(buffer){
+    const channels=buffer.numberOfChannels, length=buffer.length, sampleRate=buffer.sampleRate;
+    const bytes=44+length*channels*2, out=new ArrayBuffer(bytes), view=new DataView(out);
+    const write=(o,s)=>{for(let i=0;i<s.length;i++)view.setUint8(o+i,s.charCodeAt(i))};
+    write(0,'RIFF');view.setUint32(4,bytes-8,true);write(8,'WAVE');write(12,'fmt ');view.setUint32(16,16,true);view.setUint16(20,1,true);view.setUint16(22,channels,true);view.setUint32(24,sampleRate,true);view.setUint32(28,sampleRate*channels*2,true);view.setUint16(32,channels*2,true);view.setUint16(34,16,true);write(36,'data');view.setUint32(40,bytes-44,true);
+    const data=[];for(let c=0;c<channels;c++)data.push(buffer.getChannelData(c));
+    let offset=44;for(let i=0;i<length;i++)for(let c=0;c<channels;c++){let s=Math.max(-1,Math.min(1,data[c][i]));view.setInt16(offset,s<0?s*0x8000:s*0x7fff,true);offset+=2}
+    return out;
+  }
+  $('exportBtn').addEventListener('click',async()=>{
+    if(!currentFile)return;if(!audioBuffer){notify('Tệp này không thể xử lý. Vui lòng chọn tệp âm thanh khác.');return}
+    const btn=$('exportBtn');btn.disabled=true;btn.innerHTML='<i data-lucide="loader-circle" class="w-4 h-4 animate-spin"></i>Đang xử lý...';lucide.createIcons();
+    try{
+      const rate= currentSpeed, outLength=Math.ceil(audioBuffer.length/rate);
+      const Offline=window.OfflineAudioContext||window.webkitOfflineAudioContext;
+      const offline=new Offline(audioBuffer.numberOfChannels,outLength,audioBuffer.sampleRate);
+      const source=offline.createBufferSource();source.buffer=audioBuffer;source.playbackRate.value=rate;source.connect(offline.destination);source.start(0);
+      const rendered=await offline.startRendering();const wav=audioBufferToWav(rendered);
+      const blob=new Blob([wav],{type:'audio/wav'}), url=URL.createObjectURL(blob), a=document.createElement('a');
+      const base=currentFile.name.replace(/\.[^.]+$/,'').replace(/[^\w\-]+/g,'-');
+      a.href=url;a.download=`${base}-toc-do-${rate.toString().replace('.','-')}x.wav`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);notify('Đã xuất tệp WAV thành công.');
+    }catch(e){console.error(e);notify('Có lỗi khi xuất tệp. Hãy thử tệp ngắn hơn.')}
+    finally{btn.disabled=false;btn.innerHTML='<i data-lucide="download" class="w-4 h-4"></i>Xuất tệp âm thanh';lucide.createIcons()}
+  });
+  function clearFile(){audio.pause();audio.removeAttribute('src');audio.load();if(objectUrl)URL.revokeObjectURL(objectUrl);objectUrl=null;currentFile=null;audioBuffer=null;fileInput.value='';editor.classList.add('hidden');dropArea.classList.remove('hidden');setSpeed(1)}
+  $('removeBtn').addEventListener('click',clearFile);$('resetBtn').addEventListener('click',()=>{setSpeed(1);audio.currentTime=0;notify('Đã đặt lại tốc độ về bình thường.')});
+  $('shareBtn').addEventListener('click',async()=>{try{if(navigator.share)await navigator.share({title:document.title,url:location.href});else{await navigator.clipboard.writeText(location.href);notify('Đã sao chép liên kết công cụ.')}}catch(e){}});
+  $('favBtn').addEventListener('click',e=>{const b=e.currentTarget;b.classList.toggle('text-rose-500');b.classList.toggle('text-slate-400');notify(b.classList.contains('text-rose-500')?'Đã đánh dấu yêu thích.':'Đã bỏ khỏi danh sách yêu thích.')});
+  $('themeBtn').addEventListener('click',()=>{document.body.classList.toggle('dark');$('themeBtn').innerHTML=document.body.classList.contains('dark')?'<i data-lucide="sun"></i>':'<i data-lucide="moon"></i>';lucide.createIcons()});
+</script>
+</body>
+</html>
