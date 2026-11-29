@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#2563eb">
+<title>Thay đổi kích thước video - Tool-web</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--blue:#2563eb;--ink:#172033;--muted:#64748b;--line:#e2e8f0;--page:#f7f9fc}
+*{box-sizing:border-box}body{margin:0;background:var(--page);color:var(--ink);font-family:'Be Vietnam Pro',sans-serif}
+header{height:76px;background:rgba(255,255,255,.94);border-bottom:1px solid #e8edf4;position:sticky;top:0;z-index:20;backdrop-filter:blur(14px)}
+.wrap{max-width:1480px;margin:auto;padding:0 28px}.nav{height:100%;display:flex;align-items:center;gap:34px}.brand{font-weight:800;font-size:24px;color:var(--blue);display:flex;align-items:center;gap:10px;white-space:nowrap}.brand svg{width:32px;height:32px}
+.navlinks{display:flex;gap:8px;align-items:center}.navlinks a{padding:11px 15px;border-radius:14px;color:#475569;text-decoration:none;font-weight:600;font-size:15px}.navlinks a.active{background:#eff6ff;color:var(--blue)}
+.search{margin-left:auto;border:1px solid var(--line);background:#f1f3f6;border-radius:18px;padding:10px 15px;color:#94a3b8;width:265px}
+main{max-width:1480px;margin:0 auto;padding:52px 28px 80px}.crumb{color:#64748b;font-size:14px;margin-bottom:34px}.crumb b{color:#0f172a}
+.part{font-size:13px;color:#64748b;margin-bottom:16px}.pill{background:#eff6ff;color:var(--blue);padding:5px 12px;border-radius:20px;margin:0 6px}
+.heading{display:flex;align-items:center;gap:18px;margin-bottom:24px}.tool-icon{width:68px;height:68px;border-radius:21px;background:#dbeafe;color:var(--blue);display:grid;place-items:center;flex:none}.tool-icon svg{width:34px;height:34px}
+h1{font-size:40px;line-height:1.2;margin:0;font-weight:800;letter-spacing:-1px}.subtitle{color:#64748b;margin-top:7px;font-size:18px}.desc{font-size:15px;line-height:1.8;color:#475569;margin:0 0 12px}
+.stars{color:#cbd5e1;font-size:27px;letter-spacing:5px;margin-bottom:24px}
+.privacy{border:1px solid #edf0f5;border-radius:17px;padding:17px 20px;margin-bottom:26px;color:#64748b;font-size:13px}.privacy strong{color:#059669;font-weight:600}.privacy p{margin:8px 0 0;color:#475569;font-size:14px}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:30px;align-items:start}
+.panel,.info{background:white;border:1px solid var(--line);border-radius:20px;box-shadow:0 5px 20px rgba(15,23,42,.025)}
+.panel{padding:26px}.drop{border:2px dashed #cbd5e1;border-radius:19px;min-height:190px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;cursor:pointer;transition:.2s;background:linear-gradient(135deg,#fbfdff,#f8fbff)}
+.drop:hover,.drop.drag{border-color:#3b82f6;background:#eff6ff}.drop svg{width:40px;height:40px;color:#94a3b8;margin-bottom:12px}.drop strong{color:var(--blue);font-size:16px}.drop span{font-size:13px;color:#94a3b8;margin-top:7px}.drop button{margin-top:16px;background:var(--blue);color:white;border:0;border-radius:12px;padding:11px 22px;font-weight:700;cursor:pointer}
+#fileInput{display:none}.fileline{display:none;margin-top:16px;padding:14px 16px;background:#f8fafc;border:1px solid var(--line);border-radius:13px;align-items:center;justify-content:space-between;gap:12px}.fileline.show{display:flex}.filename{font-size:14px;font-weight:600;overflow-wrap:anywhere}.filesize{font-size:12px;color:#94a3b8;margin-top:4px}
+.section-label{display:block;font-size:14px;font-weight:600;margin:23px 0 10px;color:#334155}
+.presets{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.preset{border:1px solid var(--line);background:#fff;border-radius:13px;padding:12px 8px;font-size:13px;font-weight:600;color:#334155;cursor:pointer;transition:.18s}.preset:hover{border-color:#93c5fd}.preset.active{background:var(--blue);border-color:var(--blue);color:#fff;box-shadow:0 5px 12px #2563eb2b}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:16px}.field label{display:block;font-size:14px;font-weight:600;color:#334155;margin-bottom:8px}.field input{width:100%;border:1px solid var(--line);border-radius:13px;padding:13px 15px;font:inherit;outline:none}.field input:focus{border-color:#3b82f6;box-shadow:0 0 0 3px #dbeafe}
+.checkrow{display:flex;gap:10px;align-items:center;color:#475569;font-size:14px;margin-top:15px}.checkrow input{accent-color:var(--blue);width:17px;height:17px}
+.help{margin-top:22px;background:#f8fafc;border:1px solid var(--line);border-radius:15px;padding:17px 19px;color:#64748b;font-size:13px;line-height:1.9}.help b{color:#334155;font-size:14px}.help ul{margin:6px 0 0;padding-left:20px}
+.actions{display:flex;gap:10px;margin-top:22px;align-items:center;flex-wrap:wrap}.btn{border:0;border-radius:13px;padding:13px 22px;font:600 14px inherit;cursor:pointer}.primary{background:var(--blue);color:white;box-shadow:0 6px 14px #2563eb2b}.primary:disabled{background:#cbd5e1;box-shadow:none;cursor:not-allowed}.secondary{background:#f1f3f6;color:#334155}.status{display:none;margin-top:17px;background:#eff6ff;border-radius:12px;padding:12px 15px;color:#1d4ed8;font-size:13px}.status.show{display:block}.progress{height:7px;background:#dbeafe;border-radius:20px;margin-top:9px;overflow:hidden}.progress div{height:100%;width:0;background:var(--blue);transition:width .2s}
+.preview{display:none;margin-top:18px}.preview.show{display:block}.preview video{width:100%;max-height:360px;background:#0f172a;border-radius:14px}
+.actions-share{margin:25px 0 28px;color:#64748b;display:flex;align-items:center;gap:15px}.share{border:1px solid var(--line);border-radius:13px;background:#fff;padding:11px 17px;font-weight:600;color:#334155;cursor:pointer}
+.info{padding:25px;margin-top:22px}.info h2{font-size:22px;margin:0 0 18px;font-weight:800}.steps{display:grid;gap:15px}.step{display:flex;gap:13px;align-items:center;color:#475569;font-size:14px}.num{width:29px;height:29px;border-radius:50%;background:#dbeafe;color:var(--blue);display:grid;place-items:center;font-weight:700;flex:none}
+.side-title{font-size:15px;color:#64748b;font-weight:700;letter-spacing:.5px;margin:4px 0 17px}.related{display:block;text-decoration:none;color:inherit;background:white;border:1px solid var(--line);border-radius:18px;padding:20px;margin-bottom:13px;transition:.2s}.related:hover{border-color:#93c5fd;transform:translateY(-2px);box-shadow:0 8px 18px #0f172a0b}.mini{width:43px;height:43px;background:#dbeafe;color:var(--blue);border-radius:13px;display:grid;place-items:center;font-size:20px;margin-bottom:14px}.related b{display:block;font-size:15px;margin-bottom:7px}.related span{font-size:13px;line-height:1.6;color:#64748b}
+footer{text-align:center;color:#94a3b8;font-size:13px;padding:28px;border-top:1px solid #e8edf4}
+@media(max-width:950px){.layout{grid-template-columns:1fr}.sidebar{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.side-title{grid-column:1/-1}.related{margin:0}.navlinks{display:none}.search{width:190px}main{padding-top:32px}}
+@media(max-width:600px){.wrap,main{padding-left:16px;padding-right:16px}.brand{font-size:20px}.search{display:none}h1{font-size:29px}.tool-icon{width:55px;height:55px}.subtitle{font-size:15px}.panel{padding:16px}.presets{grid-template-columns:repeat(2,1fr)}.fields{grid-template-columns:1fr}.sidebar{grid-template-columns:1fr}.crumb{margin-bottom:25px}}
+</style>
+</head>
+<body>
+<header><div class="wrap nav">
+  <div class="brand"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a5 5 0 0 0-6.6 6.6L2 19l3 3 6.1-6.1a5 5 0 0 0 6.6-6.6L14 13l-3-3z"/></svg>Tool-web</div>
+  <nav class="navlinks"><a href="#">Trang chủ</a><a class="active" href="#">Công cụ</a><a href="#">Danh mục</a><a href="#">Bài viết</a><a href="#">Yêu thích</a><a href="#">Giới thiệu</a><a href="#">Liên hệ</a></nav>
+  <div class="search">⌕ &nbsp; Tìm kiếm công cụ...</div>
+  <span style="font-size:23px;color:#64748b">☾</span>
+</div></header>
+<main>
+  <div class="crumb">Trang chủ &nbsp;/&nbsp; Công cụ âm thanh và video &nbsp;/&nbsp; <b>Thay đổi kích thước video</b></div>
+  <div class="part">Thuộc danh mục <span class="pill">Âm thanh và video</span> công cụ</div>
+  <div class="heading"><div class="tool-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="13" height="14" rx="2"/><path d="m16 10 5-3v10l-5-3"/></svg></div><div><h1>Thay đổi kích thước video</h1><div class="subtitle">Điều chỉnh chiều rộng, chiều cao và tỷ lệ khung hình video</div></div></div>
+  <p class="desc">Thay đổi kích thước video nhanh chóng với các tỷ lệ phổ biến dành cho YouTube, Instagram, TikTok và nhiều nền tảng khác. Bạn cũng có thể tự nhập kích thước mong muốn. Video được xử lý ngay trên trình duyệt của bạn.</p>
+  <div class="stars" aria-label="Đánh giá">☆ ☆ ☆ ☆ ☆</div>
+  <div class="privacy"><strong>✓ Kết nối an toàn</strong> &nbsp; | &nbsp; <strong>♧ Xử lý trực tiếp trên trình duyệt</strong><p>Tệp video của bạn được xử lý ngay trên thiết bị, không tải lên máy chủ Tool-web.</p></div>
+  <div class="layout">
+    <div>
+      <section class="panel">
+        <div class="drop" id="dropZone">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m8 5 2-2h4l2 2M12 9v6m-3-3 3-3 3 3"/></svg>
+          <strong>Thả video vào đây hoặc nhấn để chọn tệp</strong>
+          <span>Hỗ trợ MP4, MOV, WebM và các định dạng video phổ biến</span>
+          <button type="button" id="chooseBtn">Chọn video</button>
+          <input id="fileInput" type="file" accept="video/*">
+        </div>
+        <div class="fileline" id="fileLine"><div><div class="filename" id="fileName"></div><div class="filesize" id="fileSize"></div></div><button class="secondary btn" id="removeBtn" type="button">Xóa tệp</button></div>
+        <div class="preview" id="preview"><label class="section-label">Xem trước video gốc</label><video id="sourceVideo" controls></video></div>
+        <label class="section-label">Chọn kích thước có sẵn</label>
+        <div class="presets" id="presets">
+          <button class="preset active" data-w="1920" data-h="1080">YouTube (1920 × 1080)</button>
+          <button class="preset" data-w="1080" data-h="1080">Instagram (1080 × 1080)</button>
+          <button class="preset" data-w="1080" data-h="1920">TikTok (1080 × 1920)</button>
+          <button class="preset" data-w="1280" data-h="720">Video ngang (1280 × 720)</button>
+          <button class="preset" data-w="640" data-h="480">SD (640 × 480)</button>
+          <button class="preset" data-w="0" data-h="0">Tùy chỉnh</button>
+        </div>
+        <div class="fields">
+          <div class="field"><label for="width">Chiều rộng (px)</label><input id="width" type="number" min="16" max="3840" value="1920"></div>
+          <div class="field"><label for="height">Chiều cao (px)</label><input id="height" type="number" min="16" max="3840" value="1080"></div>
+        </div>
+        <label class="checkrow"><input type="checkbox" id="keepRatio" checked> Giữ nguyên tỷ lệ khung hình video (thêm viền nếu cần)</label>
+        <div class="help"><b>Cách sử dụng</b><ul><li>Tải video lên bằng cách chọn tệp hoặc kéo thả vào khung.</li><li>Chọn kích thước có sẵn hoặc nhập chiều rộng và chiều cao.</li><li>Nhấn nút “Đổi kích thước video” để bắt đầu xử lý.</li><li>Xem trước và tải video đã chỉnh sửa về thiết bị.</li></ul></div>
+        <div class="actions"><button class="btn primary" id="processBtn" disabled>Đổi kích thước video</button><button class="btn secondary" id="clearBtn">Đặt lại</button></div>
+        <div class="status" id="status"><span id="statusText">Đang chuẩn bị...</span><div class="progress"><div id="progressBar"></div></div></div>
+        <div class="preview" id="resultArea"><label class="section-label">Video sau khi chỉnh sửa</label><video id="resultVideo" controls></video><div class="actions"><a class="btn primary" id="downloadBtn" download="video-da-thay-doi-kich-thuoc.mp4" style="text-decoration:none">Tải video xuống</a></div></div>
+      </section>
+      <div class="actions-share">Thao tác: <button class="share" id="shareBtn">♧ &nbsp; Chia sẻ công cụ</button></div>
+      <section class="info"><h2>Hướng dẫn sử dụng</h2><div class="steps"><div class="step"><span class="num">1</span> Chọn hoặc kéo thả video cần chỉnh sửa.</div><div class="step"><span class="num">2</span> Chọn tỷ lệ video phù hợp với nền tảng đăng tải.</div><div class="step"><span class="num">3</span> Điều chỉnh kích thước nếu bạn muốn thiết lập riêng.</div><div class="step"><span class="num">4</span> Xử lý, xem trước và tải video về máy.</div></div></section>
+      <section class="info"><h2>Tính năng nổi bật</h2><div class="steps"><div class="step">✓ Nhiều kích thước phổ biến cho mạng xã hội.</div><div class="step">✓ Tùy chỉnh chiều rộng và chiều cao.</div><div class="step">✓ Có thể giữ tỷ lệ khung hình ban đầu.</div><div class="step">✓ Xử lý video trực tiếp trên trình duyệt.</div></div></section>
+    </div>
+    <aside class="sidebar"><div class="side-title">CÔNG CỤ LIÊN QUAN</div>
+      <a class="related" href="#"><div class="mini">◷</div><b>Cắt âm thanh</b><span>Cắt và lấy đoạn âm thanh theo thời lượng mong muốn</span></a>
+      <a class="related" href="#"><div class="mini">◷</div><b>Ghép âm thanh</b><span>Kết hợp nhiều tệp âm thanh thành một bản duy nhất</span></a>
+      <a class="related" href="#"><div class="mini">◷</div><b>Chuyển đổi định dạng âm thanh</b><span>Chuyển đổi giữa các định dạng âm thanh phổ biến</span></a>
+      <a class="related" href="#"><div class="mini">◷</div><b>Điều chỉnh tốc độ âm thanh</b><span>Tăng hoặc giảm tốc độ phát của tệp âm thanh</span></a>
+    </aside>
+  </div>
+</main>
+<footer>© 2026 Tool-web · Công cụ trực tuyến miễn phí</footer>
+<script type="module">
+import { FFmpeg } from 'https://esm.sh/@ffmpeg/ffmpeg@0.12.10';
+import { toBlobURL } from 'https://esm.sh/@ffmpeg/util@0.12.2';
+
+const $ = id => document.getElementById(id);
+const ffmpeg = new FFmpeg();
+let selectedFile = null, sourceURL = null, resultURL = null, loaded = false, busy = false;
+const setStatus = (message, progress=0) => { $('status').classList.add('show'); $('statusText').textContent=message; $('progressBar').style.width=progress+'%'; };
+function formatSize(bytes){if(bytes<1024*1024)return (bytes/1024).toFixed(1)+' KB';return (bytes/1024/1024).toFixed(2)+' MB';}
+function setFile(file){
+  if(!file)return;
+  if(!file.type.startsWith('video/')){alert('Vui lòng chọn một tệp video hợp lệ.');return;}
+  selectedFile=file;
+  if(sourceURL)URL.revokeObjectURL(sourceURL);
+  sourceURL=URL.createObjectURL(file);
+  $('sourceVideo').src=sourceURL;$('preview').classList.add('show');
+  $('fileName').textContent=file.name;$('fileSize').textContent=formatSize(file.size);
+  $('fileLine').classList.add('show');$('processBtn').disabled=false;
+  $('resultArea').classList.remove('show');$('status').classList.remove('show');
+}
+$('chooseBtn').addEventListener('click',e=>{e.stopPropagation();$('fileInput').click();});
+$('dropZone').addEventListener('click',e=>{if(e.target.id!=='chooseBtn')$('fileInput').click();});
+$('fileInput').addEventListener('change',e=>setFile(e.target.files[0]));
+['dragenter','dragover'].forEach(evt=>$('dropZone').addEventListener(evt,e=>{e.preventDefault();$('dropZone').classList.add('drag');}));
+['dragleave','drop'].forEach(evt=>$('dropZone').addEventListener(evt,e=>{e.preventDefault();$('dropZone').classList.remove('drag');}));
+$('dropZone').addEventListener('drop',e=>setFile(e.dataTransfer.files[0]));
+document.addEventListener('paste',e=>{const f=[...(e.clipboardData?.files||[])].find(x=>x.type.startsWith('video/'));if(f)setFile(f);});
+$('presets').addEventListener('click',e=>{const b=e.target.closest('.preset');if(!b)return;document.querySelectorAll('.preset').forEach(x=>x.classList.remove('active'));b.classList.add('active');if(+b.dataset.w){$('width').value=b.dataset.w;$('height').value=b.dataset.h;}else{$('width').focus();$('width').select();}});
+['width','height'].forEach(id=>$(id).addEventListener('input',()=>document.querySelectorAll('.preset').forEach(x=>x.classList.remove('active'))));
+async function loadEngine(){
+  if(loaded)return;
+  setStatus('Đang tải bộ xử lý video lần đầu, vui lòng chờ...',3);
+  const base='https://unpkg.com/@ffmpeg/core@0.12.6/dist/umd';
+  await ffmpeg.load({coreURL:await toBlobURL(base+'/ffmpeg-core.js','text/javascript'),wasmURL:await toBlobURL(base+'/ffmpeg-core.wasm','application/wasm')});
+  loaded=true;
+}
+ffmpeg.on('progress',({progress})=>{if(busy)setStatus('Đang xử lý video... '+Math.round(progress*100)+'%',Math.max(5,Math.round(progress*100)));});
+$('processBtn').addEventListener('click',async()=>{
+  if(!selectedFile||busy)return;
+  const w=Number($('width').value),h=Number($('height').value);
+  if(!Number.isInteger(w)||!Number.isInteger(h)||w<16||h<16||w>3840||h>3840){alert('Vui lòng nhập chiều rộng và chiều cao từ 16 đến 3840 px.');return;}
+  busy=true;$('processBtn').disabled=true;
+  try{
+    await loadEngine();
+    setStatus('Đang chuẩn bị tệp video...',8);
+    const ext=(selectedFile.name.split('.').pop()||'mp4').toLowerCase().replace(/[^a-z0-9]/g,'');
+    const inputName='input.'+ext,outputName='video-da-chinh-sua.mp4';
+    await ffmpeg.writeFile(inputName,new Uint8Array(await selectedFile.arrayBuffer()));
+    const filter=$('keepRatio').checked
+      ? `scale=${w}:${h}:force_original_aspect_ratio=decrease,pad=${w}:${h}:(ow-iw)/2:(oh-ih)/2,setsar=1`
+      : `scale=${w}:${h},setsar=1`;
+    await ffmpeg.exec(['-i',inputName,'-vf',filter,'-c:v','libx264','-preset','ultrafast','-crf','23','-c:a','aac','-b:a','128k','-movflags','+faststart',outputName]);
+    const data=await ffmpeg.readFile(outputName);
+    const blob=new Blob([data.buffer],{type:'video/mp4'});
+    if(resultURL)URL.revokeObjectURL(resultURL);
+    resultURL=URL.createObjectURL(blob);
+    $('resultVideo').src=resultURL;$('downloadBtn').href=resultURL;
+    $('resultArea').classList.add('show');setStatus('Đã hoàn tất! Video của bạn đã sẵn sàng để tải xuống.',100);
+    await ffmpeg.deleteFile(inputName);await ffmpeg.deleteFile(outputName);
+  }catch(err){console.error(err);setStatus('Không thể xử lý tệp này. Hãy thử video MP4 khác hoặc tệp có dung lượng nhỏ hơn.',0);}
+  finally{busy=false;$('processBtn').disabled=!selectedFile;}
+});
+function clearAll(){
+  if(sourceURL)URL.revokeObjectURL(sourceURL);if(resultURL)URL.revokeObjectURL(resultURL);
+  sourceURL=resultURL=null;selectedFile=null;$('fileInput').value='';$('fileLine').classList.remove('show');$('preview').classList.remove('show');$('resultArea').classList.remove('show');$('status').classList.remove('show');$('sourceVideo').removeAttribute('src');$('resultVideo').removeAttribute('src');$('processBtn').disabled=true;
+  $('width').value=1920;$('height').value=1080;$('keepRatio').checked=true;document.querySelectorAll('.preset').forEach((b,i)=>b.classList.toggle('active',i===0));
+}
+$('removeBtn').addEventListener('click',clearAll);$('clearBtn').addEventListener('click',clearAll);
+$('shareBtn').addEventListener('click',async()=>{try{if(navigator.share)await navigator.share({title:'Thay đổi kích thước video',text:'Công cụ thay đổi kích thước video trực tuyến',url:location.href});else{await navigator.clipboard.writeText(location.href);alert('Đã sao chép liên kết công cụ!');}}catch(e){}});
+</script>
+</body>
+</html>
