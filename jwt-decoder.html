@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Công cụ giải mã và kiểm tra cấu trúc JWT trực tiếp trên trình duyệt.">
+  <title>Giải mã JWT - Tool-web</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    :root{--blue:#2563eb;--ink:#142033;--muted:#64748b;--line:#e2e8f0;--surface:#fff;--page:#f7f9fc}
+    *{box-sizing:border-box}body{margin:0;background:var(--page);color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+    .topbar{height:78px;background:rgba(255,255,255,.94);border-bottom:1px solid #e8edf4;position:sticky;top:0;z-index:20;backdrop-filter:blur(14px)}
+    .wrap{max-width:1570px;margin:auto;padding:0 28px}.nav{height:100%;display:flex;align-items:center;gap:30px}
+    .brand{display:flex;align-items:center;gap:10px;color:var(--blue);font-size:24px;font-weight:800;text-decoration:none;white-space:nowrap}
+    .navlink{color:#475569;text-decoration:none;font-weight:600;padding:12px 14px;border-radius:15px}.navlink.active,.navlink:hover{background:#eff6ff;color:var(--blue)}
+    .search{margin-left:auto;display:flex;align-items:center;gap:9px;background:#f1f3f6;border:1px solid #e3e7ed;border-radius:18px;padding:9px 14px;color:#64748b;min-width:260px}
+    .search input{border:0;outline:0;background:transparent;width:100%;font-size:15px}
+    .iconbtn{border:0;background:transparent;color:#64748b;padding:10px;cursor:pointer;border-radius:12px}
+    main{padding:48px 0 70px}.crumb{color:#64748b;margin-bottom:38px}.crumb b{color:#172033}
+    .cluster{font-size:14px;color:#64748b;margin-bottom:18px}.cluster span{background:#eff6ff;color:#2563eb;padding:5px 12px;border-radius:20px;margin:0 7px}
+    .hero{display:flex;align-items:center;gap:20px}.heroicon{width:68px;height:68px;border-radius:22px;background:#dbeafe;color:#2563eb;display:grid;place-items:center;flex-shrink:0}
+    h1{font-size:42px;line-height:1.15;margin:0;font-weight:800;letter-spacing:-1px}.subtitle{font-size:19px;color:#64748b;margin-top:5px}
+    .desc{font-size:16px;line-height:1.75;color:#475569;margin:24px 0 10px}.stars{display:flex;gap:7px;color:#cbd5e1}.stars button{border:0;background:none;color:inherit;font-size:27px;cursor:pointer;padding:0}
+    .info{border:1px solid #edf0f4;border-radius:17px;padding:15px 20px;margin-top:20px;background:rgba(255,255,255,.45);color:#64748b}
+    .infohead{display:flex;gap:22px;align-items:center;font-size:14px;margin-bottom:8px;flex-wrap:wrap}.green{color:#16a34a}.privacy{font-size:16px;color:#475569}
+    .layout{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:38px;margin-top:30px;align-items:start}
+    .panel,.how,.feature{background:var(--surface);border:1px solid var(--line);border-radius:22px;box-shadow:0 5px 20px rgba(15,23,42,.025)}
+    .panel{padding:28px}.fieldlabel{font-weight:650;color:#334155;display:block;margin:0 0 9px}
+    textarea{width:100%;border:1px solid #dfe5ed;border-radius:18px;background:#fbfcfe;padding:17px 18px;resize:vertical;outline:none;color:#334155;font:14px/1.7 ui-monospace,SFMono-Regular,Consolas,monospace;transition:.2s}
+    textarea:focus,input:focus{border-color:#80aaff!important;box-shadow:0 0 0 4px #dbeafe}
+    #token{min-height:132px} .stats{display:flex;gap:18px;color:#94a3b8;font:13px ui-monospace,monospace;margin:10px 0 20px}
+    .actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:18px 0}
+    .btn{border:0;border-radius:14px;padding:12px 19px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:8px;transition:.2s}
+    .primary{background:#2563eb;color:white;box-shadow:0 5px 12px #2563eb2b}.primary:hover{background:#1d4ed8;transform:translateY(-1px)}
+    .soft{background:#f1f5f9;color:#26364b}.soft:hover{background:#e5eaf1}.btn:disabled{background:#cbd5e1;color:white;box-shadow:none;cursor:not-allowed;transform:none}
+    .empty{border:1px dashed #cbd5e1;background:#fbfcfe;border-radius:18px;padding:27px;text-align:center;color:#94a3b8;margin-top:18px}
+    .results{display:none;margin-top:22px;gap:15px}.resultcard{border:1px solid var(--line);border-radius:17px;overflow:hidden}.resulthead{display:flex;justify-content:space-between;align-items:center;padding:13px 16px;background:#f8fafc;border-bottom:1px solid var(--line);font-weight:700}
+    .resultbody{padding:16px}.json{white-space:pre-wrap;overflow-wrap:anywhere;background:#fbfcfe;border-radius:12px;padding:15px;font:13px/1.7 ui-monospace,monospace;color:#334155;max-height:300px;overflow:auto}
+    .signature{font:13px/1.7 ui-monospace,monospace;overflow-wrap:anywhere;color:#475569}
+    .status{display:none;border-radius:13px;padding:12px 15px;margin-top:15px;font-size:14px}.status.error{display:block;background:#fef2f2;color:#b91c1c}.status.ok{display:block;background:#f0fdf4;color:#15803d}
+    .warning{background:#fff7ed;color:#9a3412;border:1px solid #fed7aa;border-radius:14px;padding:13px 15px;font-size:14px;line-height:1.6;margin-top:15px}
+    .related-title{font-weight:700;color:#64748b;letter-spacing:.04em;margin:2px 0 18px}.related{display:block;text-decoration:none;color:inherit;background:white;border:1px solid var(--line);border-radius:20px;padding:22px;margin-bottom:15px;transition:.2s}.related:hover{border-color:#93c5fd;box-shadow:0 8px 18px #0f172a12;transform:translateY(-2px)}
+    .rel-icon{width:48px;height:48px;background:#dbeafe;color:#2563eb;border-radius:15px;display:grid;place-items:center;margin-bottom:15px}.related b{display:block;font-size:17px;margin-bottom:6px}.related p{margin:0;color:#64748b;line-height:1.55}
+    .shareline{display:flex;align-items:center;gap:12px;color:#64748b;margin:24px 0 30px}.how,.feature{padding:28px;margin-top:24px}.how h2,.feature h2{font-size:23px;font-weight:800;margin:0 0 20px}
+    .step{display:flex;gap:14px;align-items:center;margin:15px 0;color:#475569}.num{width:30px;height:30px;border-radius:50%;background:#dbeafe;color:#2563eb;display:grid;place-items:center;font-weight:700;flex-shrink:0}
+    .feature li{margin:12px 0;color:#475569;list-style:none}.feature li:before{content:"✓";color:#16a34a;font-weight:800;margin-right:12px}
+    footer{text-align:center;color:#94a3b8;padding:25px;border-top:1px solid #e8edf4}
+    body.dark{--ink:#e5edf8;--muted:#a7b4c7;--line:#334155;--surface:#172235;--page:#0d1728}body.dark .topbar,body.dark .related{background:#172235;border-color:#334155}body.dark .navlink,body.dark .crumb,body.dark .desc,body.dark .subtitle,body.dark .privacy,body.dark .step,body.dark .feature li{color:#bdc9d9}body.dark textarea,body.dark .json,body.dark .empty,body.dark .resulthead{background:#101c2e;color:#dbeafe;border-color:#334155}body.dark .info{background:#142136;border-color:#334155}body.dark .soft{background:#26364d;color:#e2e8f0}body.dark .resultcard{border-color:#334155}
+    @media(max-width:900px){.wrap{padding:0 18px}.nav{gap:8px}.navlink{display:none}.search{min-width:0;width:180px}.layout{grid-template-columns:1fr}.sidebar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.related{margin:0}.hero h1{font-size:34px}}
+    @media(max-width:560px){.topbar{height:68px}.brand{font-size:20px}.search{display:none}main{padding-top:28px}.hero{align-items:flex-start}.heroicon{width:54px;height:54px}.hero h1{font-size:29px}.panel{padding:17px}.sidebar{grid-template-columns:1fr}.info{padding:13px}.stats{flex-wrap:wrap;gap:9px}}
+  </style>
+</head>
+<body>
+<header class="topbar">
+  <div class="wrap nav">
+    <a class="brand" href="#"><i data-lucide="wrench" size="30"></i> Tool-web</a>
+    <a class="navlink" href="#">Trang chủ</a><a class="navlink active" href="#">Công cụ</a><a class="navlink" href="#">Danh mục</a><a class="navlink" href="#">Bài viết</a><a class="navlink" href="#">Yêu thích</a><a class="navlink" href="#">Giới thiệu</a><a class="navlink" href="#">Liên hệ</a>
+    <div class="search"><i data-lucide="search" size="18"></i><input placeholder="Tìm kiếm công cụ..."></div>
+    <button class="iconbtn" id="themeBtn" title="Đổi giao diện"><i data-lucide="moon"></i></button>
+  </div>
+</header>
+<main class="wrap">
+  <div class="crumb">Trang chủ&nbsp; / &nbsp;Công cụ lập trình&nbsp; / &nbsp;<b>Giải mã JWT</b></div>
+  <div class="cluster">Thuộc danh mục <span>Công cụ lập trình</span> cụm công cụ</div>
+  <section class="hero">
+    <div class="heroicon"><i data-lucide="code-2" size="32"></i></div>
+    <div><h1>Giải mã JWT</h1><div class="subtitle">Giải mã và xem chi tiết cấu trúc mã thông báo JWT</div></div>
+    <button class="iconbtn" id="favoriteBtn" title="Thêm vào yêu thích"><i data-lucide="heart"></i></button>
+  </section>
+  <p class="desc">Công cụ tách mã JWT thành ba phần: tiêu đề, dữ liệu và chữ ký. Bạn có thể xem nội dung JSON đã giải mã, kiểm tra các mốc thời gian và phát hiện cấu trúc không hợp lệ. Toàn bộ quá trình được thực hiện ngay trên trình duyệt của bạn.</p>
+  <div class="stars" id="stars" aria-label="Đánh giá"><button data-rate="1">☆</button><button data-rate="2">☆</button><button data-rate="3">☆</button><button data-rate="4">☆</button><button data-rate="5">☆</button></div>
+  <div class="info"><div class="infohead"><span><i data-lucide="calendar" class="inline green" size="16"></i> Nội dung được rà soát: 02/12/2026</span></div></div>
+  <div class="info"><div class="infohead"><span class="green">♢ Bảo mật HTTPS</span><span>|</span><span class="green">♧ Xử lý ngay trên trình duyệt</span><span>|</span><span style="color:#ea580c">♨ Miễn phí sử dụng</span></div><div class="privacy">Dữ liệu được xử lý trực tiếp trên trình duyệt. Mã JWT của bạn không được gửi đến máy chủ.</div></div>
+
+  <div class="layout">
+    <div>
+      <section class="panel">
+        <label class="fieldlabel" for="token">Mã JWT</label>
+        <textarea id="token" spellcheck="false" placeholder="Dán mã JWT của bạn vào đây..."></textarea>
+        <div class="stats"><span id="charCount">0 ký tự</span><span id="lineCount">1 dòng</span><span id="byteCount">0 byte</span></div>
+        <div class="actions">
+          <button class="btn primary" id="decodeBtn"><i data-lucide="scan-search" size="17"></i> Giải mã JWT</button>
+          <button class="btn soft" id="shareBtn"><i data-lucide="share-2" size="17"></i> Chia sẻ</button>
+          <button class="btn soft" id="resetBtn"><i data-lucide="rotate-ccw" size="17"></i> Đặt lại</button>
+        </div>
+        <div id="status" class="status"></div>
+        <div id="empty" class="empty">Dán mã JWT ở phía trên để xem phần tiêu đề, dữ liệu và chữ ký đã được giải mã.</div>
+        <div id="results" class="results">
+          <div class="resultcard"><div class="resulthead"><span>1. Tiêu đề (Header)</span><button class="btn soft copy" data-target="headerOut">Sao chép</button></div><div class="resultbody"><pre class="json" id="headerOut"></pre></div></div>
+          <div class="resultcard"><div class="resulthead"><span>2. Dữ liệu (Payload)</span><button class="btn soft copy" data-target="payloadOut">Sao chép</button></div><div class="resultbody"><pre class="json" id="payloadOut"></pre><div id="timeInfo"></div></div></div>
+          <div class="resultcard"><div class="resulthead"><span>3. Chữ ký (Signature)</span><button class="btn soft copy" data-target="signatureOut">Sao chép</button></div><div class="resultbody"><div class="signature" id="signatureOut"></div></div></div>
+          <div class="warning"><b>Lưu ý bảo mật:</b> Công cụ chỉ giải mã và hiển thị nội dung JWT, không xác minh chữ ký và không xác nhận mã thông báo là hợp lệ. Không chia sẻ JWT chứa thông tin nhạy cảm.</div>
+        </div>
+      </section>
+      <div class="shareline">Thao tác: <button class="btn soft" id="shareBottom"><i data-lucide="share-2" size="17"></i> Chia sẻ công cụ</button></div>
+      <section class="how"><h2>Cách sử dụng</h2>
+        <div class="step"><span class="num">1</span> Sao chép mã JWT và dán vào ô nhập liệu.</div>
+        <div class="step"><span class="num">2</span> Nhấn nút “Giải mã JWT” để phân tích mã.</div>
+        <div class="step"><span class="num">3</span> Xem nội dung tiêu đề, dữ liệu và chữ ký.</div>
+        <div class="step"><span class="num">4</span> Sao chép phần dữ liệu cần thiết để kiểm tra hoặc gỡ lỗi.</div>
+      </section>
+      <section class="feature"><h2>Tính năng nổi bật</h2><ul>
+        <li>Tách JWT thành tiêu đề, dữ liệu và chữ ký.</li><li>Hiển thị JSON rõ ràng, dễ đọc.</li><li>Kiểm tra các trường thời gian như hết hạn và thời điểm phát hành.</li><li>Sao chép nhanh từng phần đã giải mã.</li><li>Xử lý cục bộ, không gửi mã JWT lên máy chủ.</li>
+      </ul></section>
+    </div>
+    <aside class="sidebar">
+      <div class="related-title">CÔNG CỤ LIÊN QUAN</div>
+      <a class="related" href="#"><div class="rel-icon"><i data-lucide="send"></i></div><b>Công cụ kiểm tra API</b><p>Gửi yêu cầu HTTP và kiểm tra các điểm cuối API.</p></a>
+      <a class="related" href="#"><div class="rel-icon"><i data-lucide="binary"></i></div><b>Mã hóa / Giải mã Base64</b><p>Chuyển đổi văn bản sang Base64 và ngược lại.</p></a>
+      <a class="related" href="#"><div class="rel-icon"><i data-lucide="braces"></i></div><b>Định dạng JSON</b><p>Định dạng, kiểm tra và làm đẹp dữ liệu JSON.</p></a>
+      <a class="related" href="#"><div class="rel-icon"><i data-lucide="fingerprint"></i></div><b>Tạo mã UUID</b><p>Tạo mã định danh ngẫu nhiên cho dự án.</p></a>
+    </aside>
+  </div>
+</main>
+<footer>© 2026 Tool-web · Công cụ trực tuyến miễn phí</footer>
+<script>
+  lucide.createIcons();
+  const $=id=>document.getElementById(id), token=$('token');
+  function notify(msg,type='ok'){const s=$('status');s.textContent=msg;s.className='status '+type;}
+  function b64urlDecode(part){
+    let s=part.replace(/-/g,'+').replace(/_/g,'/');
+    while(s.length%4)s+='=';
+    const binary=atob(s);const bytes=Uint8Array.from(binary,c=>c.charCodeAt(0));
+    return new TextDecoder('utf-8',{fatal:true}).decode(bytes);
+  }
+  function decode(){
+    $('status').className='status';$('results').style.display='none';$('empty').style.display='block';
+    const value=token.value.trim();
+    if(!value){notify('Vui lòng nhập mã JWT trước khi giải mã.','error');return;}
+    const parts=value.split('.');
+    if(parts.length!==3||parts.some(p=>!p)){notify('Mã JWT không đúng cấu trúc. Mã cần có đủ 3 phần được ngăn cách bằng dấu chấm.','error');return;}
+    try{
+      const header=JSON.parse(b64urlDecode(parts[0]));
+      const payload=JSON.parse(b64urlDecode(parts[1]));
+      $('headerOut').textContent=JSON.stringify(header,null,2);
+      $('payloadOut').textContent=JSON.stringify(payload,null,2);
+      $('signatureOut').textContent=parts[2]||'(Không có chữ ký)';
+      const times=[];
+      [['iat','Thời điểm phát hành'],['nbf','Có hiệu lực từ'],['exp','Thời điểm hết hạn']].forEach(([key,label])=>{
+        if(Number.isFinite(payload[key])){
+          const d=new Date(payload[key]*1000);
+          times.push(`<div style="margin-top:8px;color:#64748b;font-size:13px"><b>${label} (${key}):</b> ${d.toLocaleString('vi-VN')}</div>`);
+          if(key==='exp')times.push(`<div style="font-size:13px;margin-top:4px;color:${d.getTime()<Date.now()?'#dc2626':'#16a34a'}">${d.getTime()<Date.now()?'Mã thông báo đã quá thời hạn exp.':'Mã thông báo chưa quá thời hạn exp.'}</div>`);
+        }
+      });
+      $('timeInfo').innerHTML=times.join('');
+      $('empty').style.display='none';$('results').style.display='grid';
+      notify('Giải mã thành công. Hãy nhớ rằng công cụ không xác minh chữ ký JWT.','ok');
+    }catch(e){notify('Không thể giải mã. Hãy kiểm tra định dạng Base64URL và nội dung JSON của mã JWT.','error');}
+  }
+  token.addEventListener('input',()=>{
+    $('charCount').textContent=token.value.length+' ký tự';
+    $('lineCount').textContent=token.value.split('\n').length+' dòng';
+    $('byteCount').textContent=new TextEncoder().encode(token.value).length+' byte';
+  });
+  $('decodeBtn').addEventListener('click',decode);
+  token.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key==='Enter')decode();});
+  document.querySelectorAll('.copy').forEach(btn=>btn.addEventListener('click',async()=>{
+    const text=$(btn.dataset.target).textContent;
+    try{await navigator.clipboard.writeText(text);notify('Đã sao chép nội dung.','ok');}
+    catch{notify('Không thể sao chép tự động trên trình duyệt này.','error');}
+  }));
+  function reset(){token.value='';token.dispatchEvent(new Event('input'));$('results').style.display='none';$('empty').style.display='block';$('status').className='status';$('timeInfo').innerHTML='';}
+  $('resetBtn').addEventListener('click',reset);
+  async function share(){if(navigator.share){try{await navigator.share({title:'Công cụ giải mã JWT',text:'Giải mã và xem cấu trúc mã JWT trực tuyến.',url:location.href});}catch(e){}}else{try{await navigator.clipboard.writeText(location.href);notify('Đã sao chép liên kết công cụ.','ok');}catch{notify('Trình duyệt không hỗ trợ chia sẻ tự động.','error');}}}
+  $('shareBtn').addEventListener('click',share);$('shareBottom').addEventListener('click',share);
+  $('themeBtn').addEventListener('click',()=>{document.body.classList.toggle('dark');$('themeBtn').innerHTML=document.body.classList.contains('dark')?'<i data-lucide="sun"></i>':'<i data-lucide="moon"></i>';lucide.createIcons();});
+  $('favoriteBtn').addEventListener('click',()=>{const b=$('favoriteBtn');b.classList.toggle('liked');b.style.color=b.classList.contains('liked')?'#ef4444':'';b.innerHTML=b.classList.contains('liked')?'<i data-lucide="heart" fill="currentColor"></i>':'<i data-lucide="heart"></i>';lucide.createIcons();notify(b.classList.contains('liked')?'Đã thêm công cụ vào danh sách yêu thích.':'Đã bỏ công cụ khỏi danh sách yêu thích.','ok');});
+  document.querySelectorAll('#stars button').forEach(btn=>btn.addEventListener('click',()=>{const n=+btn.dataset.rate;document.querySelectorAll('#stars button').forEach((b,i)=>{b.textContent=i<n?'★':'☆';b.style.color=i<n?'#f59e0b':'#cbd5e1';});notify('Cảm ơn bạn đã đánh giá công cụ '+n+'/5 sao.','ok');}));
+</script>
+</body>
+</html>
