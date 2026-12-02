@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Công cụ mã hóa và giải mã Base64 - Tool-web</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://unpkg.com/lucide@latest"></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+:root{--blue:#2563eb;--ink:#101828;--muted:#667085;--line:#e4e7ec;--surface:#fff;--bg:#f8fafc}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,Arial,sans-serif}
+.topbar{height:78px;background:rgba(255,255,255,.94);border-bottom:1px solid #eaecf0;position:sticky;top:0;z-index:20;backdrop-filter:blur(14px)}
+.nav{max-width:1450px;height:100%;margin:auto;padding:0 28px;display:flex;align-items:center;gap:28px}
+.brand{font-size:25px;font-weight:800;color:var(--blue);display:flex;align-items:center;gap:10px;white-space:nowrap}
+.nav a{color:#475467;text-decoration:none;font-weight:600;padding:12px 14px;border-radius:14px}.nav a.active{color:var(--blue);background:#eff6ff}
+.search{margin-left:auto;display:flex;align-items:center;gap:9px;background:#f2f4f7;border:1px solid #eaecf0;border-radius:18px;padding:10px 14px;color:#98a2b3;min-width:250px}
+.search input{border:0;outline:0;background:transparent;width:100%;font:inherit}
+.iconbtn{border:0;background:transparent;color:#667085;padding:9px;cursor:pointer}
+main{max-width:1450px;margin:0 auto;padding:54px 28px 80px}
+.breadcrumb{color:#667085;margin-bottom:34px}.breadcrumb b{color:#101828}
+.cluster{font-size:14px;color:#667085;margin-bottom:20px}.cluster span{background:#eff6ff;color:#2563eb;border-radius:20px;padding:5px 12px;margin:0 5px}
+.heading{display:flex;align-items:center;gap:18px;margin-bottom:16px}.bigicon{width:68px;height:68px;border-radius:22px;background:#dbeafe;color:#2563eb;display:grid;place-items:center}
+h1{font-size:40px;line-height:1.15;margin:0 0 7px;font-weight:800;letter-spacing:-1.2px}.subtitle{color:#667085;font-size:18px}
+.description{font-size:16px;line-height:1.7;color:#475467;margin:24px 0 12px}
+.stars{display:flex;gap:8px;margin:8px 0 26px}.stars button{border:0;background:none;color:#cbd5e1;font-size:28px;cursor:pointer;padding:0}.stars button:hover,.stars button.selected{color:#f59e0b}
+.notice{border:1px solid #eaecf0;border-radius:18px;padding:17px 20px;margin:14px 0 26px;background:rgba(255,255,255,.55);color:#475467}
+.notice .meta{display:flex;gap:18px;align-items:center;font-size:14px;margin-bottom:8px;flex-wrap:wrap}.green{color:#16a34a}.layout{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:30px;align-items:start}
+.panel,.sidecard,.guide{background:var(--surface);border:1px solid var(--line);border-radius:22px;box-shadow:0 3px 12px rgba(16,24,40,.025)}
+.panel{padding:28px}.tabs{display:flex;gap:10px;margin-bottom:24px}.tab,.btn{border:0;border-radius:14px;padding:11px 20px;font:600 15px Inter;cursor:pointer;transition:.2s}
+.tab{background:#f2f4f7;color:#344054}.tab.active,.primary{background:var(--blue);color:white}.tab:hover,.btn:hover{transform:translateY(-1px);filter:brightness(.98)}
+.field-label{display:block;font-size:15px;font-weight:600;color:#344054;margin:0 0 10px}
+textarea{width:100%;min-height:180px;resize:vertical;border:1px solid #d0d5dd;border-radius:18px;padding:18px;font:14px/1.65 ui-monospace,SFMono-Regular,Consolas,monospace;color:#344054;background:#fbfcfe;outline:none;transition:.2s}
+textarea:focus,input:focus{border-color:#84adff;box-shadow:0 0 0 4px #eff6ff}
+.stats{display:flex;gap:18px;color:#98a2b3;font-size:13px;margin:10px 0 22px;flex-wrap:wrap}
+.actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:0 0 22px}
+.btn{background:#f2f4f7;color:#344054}.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}.btn.primary{background:var(--blue);color:#fff}
+.result{min-height:84px;border:1px dashed #cbd5e1;border-radius:18px;background:#f9fafb;padding:18px;color:#344054;white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.65 ui-monospace,monospace}
+.result.empty{display:grid;place-items:center;color:#98a2b3;font:15px Inter}
+.result-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font-weight:700}
+.side-title{font-size:16px;color:#667085;font-weight:700;margin:4px 0 16px}
+.sidecard{padding:22px;margin-bottom:14px;display:block;color:inherit;text-decoration:none;transition:.2s}.sidecard:hover{border-color:#93c5fd;box-shadow:0 8px 20px #1d4ed81a;transform:translateY(-2px)}
+.side-icon{width:48px;height:48px;background:#dbeafe;color:#2563eb;border-radius:15px;display:grid;place-items:center;margin-bottom:14px}
+.sidecard strong{display:block;margin-bottom:8px}.sidecard p{color:#667085;line-height:1.5;margin:0;font-size:14px}
+.shareline{margin:24px 0 28px;color:#667085;display:flex;align-items:center;gap:12px}
+.guide{padding:28px}.guide h2{font-size:23px;margin:0 0 22px}.step{display:flex;align-items:center;gap:14px;margin:16px 0;color:#475467}.num{width:30px;height:30px;display:grid;place-items:center;border-radius:50%;background:#dbeafe;color:#2563eb;font-weight:700;font-size:13px;flex:none}
+.toast{position:fixed;right:24px;bottom:24px;background:#101828;color:white;padding:13px 18px;border-radius:13px;box-shadow:0 8px 24px #0002;opacity:0;transform:translateY(10px);transition:.25s;z-index:50}.toast.show{opacity:1;transform:translateY(0)}
+.hidden{display:none!important}
+body.dark{--ink:#e5e7eb;--muted:#98a2b3;--line:#344054;--surface:#1d2939;--bg:#101828;color:var(--ink)}
+body.dark .topbar,body.dark .notice{background:#182230;border-color:#344054}body.dark .nav a{color:#d0d5dd}body.dark .nav a.active{color:#93c5fd;background:#1e3a5f}
+body.dark .search,body.dark .tab,body.dark .btn{background:#344054;color:#e5e7eb}body.dark textarea,body.dark .result{background:#182230;color:#e5e7eb;border-color:#475467}body.dark .field-label,body.dark .sidecard p,body.dark .subtitle,body.dark .description,body.dark .step{color:#d0d5dd}
+@media(max-width:900px){.nav{gap:10px;padding:0 16px}.nav a{display:none}.search{min-width:0;width:190px}main{padding:34px 16px}.layout{grid-template-columns:1fr}.sidebar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.side-title{grid-column:1/-1}.sidecard{margin:0}}
+@media(max-width:560px){.topbar{height:66px}.brand{font-size:20px}.search{width:42px;min-width:42px;padding:10px}.search input{display:none}.heading{align-items:flex-start}.bigicon{width:54px;height:54px;border-radius:17px}h1{font-size:28px}.subtitle{font-size:15px}.panel,.guide{padding:18px}.sidebar{grid-template-columns:1fr}.notice{padding:14px}.actions .btn{flex:1}}
+</style>
+</head>
+<body>
+<header class="topbar"><nav class="nav">
+  <div class="brand"><i data-lucide="wrench" width="32"></i> Tool-web</div>
+  <a href="#">Trang chủ</a><a href="#" class="active">Công cụ</a><a href="#">Danh mục</a><a href="#">Bài viết</a><a href="#">Yêu thích</a><a href="#">Giới thiệu</a><a href="#">Liên hệ</a>
+  <div class="search"><i data-lucide="search" width="18"></i><input placeholder="Tìm kiếm công cụ..."></div>
+  <button class="iconbtn" id="themeBtn" title="Đổi giao diện"><i data-lucide="moon"></i></button>
+</nav></header>
+<main>
+  <div class="breadcrumb">Trang chủ &nbsp;/&nbsp; Công cụ lập trình &nbsp;/&nbsp; <b>Mã hóa / Giải mã Base64</b></div>
+  <div class="cluster">Thuộc danh mục <span>Công cụ lập trình</span> · Công cụ xử lý văn bản</div>
+  <div class="heading"><div class="bigicon"><i data-lucide="code-2" width="34"></i></div><div><h1>Mã hóa / Giải mã Base64</h1><div class="subtitle">Chuyển đổi văn bản sang Base64 và ngược lại nhanh chóng</div></div><button class="iconbtn" id="favBtn" title="Thêm vào yêu thích"><i data-lucide="heart"></i></button></div>
+  <p class="description">Công cụ giúp bạn mã hóa văn bản UTF-8 thành chuỗi Base64 hoặc giải mã Base64 về văn bản ban đầu. Hỗ trợ tiếng Việt có dấu, thống kê dung lượng dữ liệu và xử lý trực tiếp ngay trên trình duyệt.</p>
+  <div class="stars" id="stars" aria-label="Đánh giá"><button>☆</button><button>☆</button><button>☆</button><button>☆</button><button>☆</button></div>
+  <div class="notice"><div class="meta"><span>▣ &nbsp; Nội dung được kiểm tra: 02/12/2026</span></div></div>
+  <div class="notice"><div class="meta"><span class="green">♢ Mã hóa an toàn</span><span>│</span><span class="green">♧ Xử lý ngay trên trình duyệt</span><span>│</span><span>✦ Miễn phí sử dụng</span></div>Toàn bộ quá trình xử lý diễn ra trên thiết bị của bạn. Văn bản không được gửi lên máy chủ.</div>
+  <div class="layout">
+    <section>
+      <div class="panel">
+        <div class="tabs"><button class="tab active" id="encodeTab">Mã hóa</button><button class="tab" id="decodeTab">Giải mã</button></div>
+        <label class="field-label" id="inputLabel" for="source">Văn bản cần mã hóa</label>
+        <textarea id="source" placeholder="Nhập văn bản tại đây..."></textarea>
+        <div class="stats"><span id="charCount">0 ký tự</span><span id="lineCount">0 dòng</span><span id="byteCount">0 byte</span></div>
+        <div class="actions">
+          <button class="btn primary" id="runBtn" disabled><i data-lucide="arrow-right-left" width="16" style="vertical-align:middle"></i> <span id="runText">Mã hóa</span></button>
+          <button class="btn" id="swapBtn" disabled>Đổi vị trí</button>
+          <button class="btn" id="copyBtn" disabled><i data-lucide="copy" width="16" style="vertical-align:middle"></i> Sao chép</button>
+          <button class="btn" id="downloadBtn" disabled><i data-lucide="download" width="16" style="vertical-align:middle"></i> Tải xuống</button>
+          <button class="btn" id="shareBtn">Chia sẻ</button>
+          <button class="btn" id="resetBtn">Đặt lại</button>
+        </div>
+        <div class="result-head"><span>Kết quả</span><span id="resultType" style="font-size:12px;color:#98a2b3;font-weight:500"></span></div>
+        <div class="result empty" id="result">Nhập nội dung và chọn Mã hóa hoặc Giải mã để xem kết quả</div>
+      </div>
+      <div class="shareline">Thao tác nhanh: <button class="btn" id="shareBottom"><i data-lucide="share-2" width="16" style="vertical-align:middle"></i> Chia sẻ công cụ</button></div>
+      <div class="guide"><h2>Cách sử dụng</h2>
+        <div class="step"><span class="num">1</span> Nhập văn bản thường hoặc chuỗi Base64 vào ô nhập liệu.</div>
+        <div class="step"><span class="num">2</span> Chọn chế độ Mã hóa hoặc Giải mã phù hợp.</div>
+        <div class="step"><span class="num">3</span> Nhấn nút thực hiện để xem kết quả ngay bên dưới.</div>
+        <div class="step"><span class="num">4</span> Sao chép kết quả hoặc tải xuống thành tệp văn bản.</div>
+      </div>
+    </section>
+    <aside class="sidebar"><div class="side-title">CÔNG CỤ LIÊN QUAN</div>
+      <a class="sidecard" href="#"><div class="side-icon"><i data-lucide="key-round"></i></div><strong>Giải mã JWT</strong><p>Giải mã và xem nội dung mã thông báo JWT</p></a>
+      <a class="sidecard" href="#"><div class="side-icon"><i data-lucide="fingerprint"></i></div><strong>Tạo mã băm</strong><p>Tạo mã băm MD5, SHA-1, SHA-256 và nhiều loại khác</p></a>
+      <a class="sidecard" href="#"><div class="side-icon"><i data-lucide="braces"></i></div><strong>Định dạng JSON</strong><p>Định dạng, kiểm tra và làm đẹp dữ liệu JSON</p></a>
+      <a class="sidecard" href="#"><div class="side-icon"><i data-lucide="binary"></i></div><strong>Tạo UUID</strong><p>Tạo mã UUID / GUID ngẫu nhiên cho dự án</p></a>
+    </aside>
+  </div>
+</main>
+<div class="toast" id="toast"></div>
+<script>
+const $=id=>document.getElementById(id);
+let mode='encode',output='';
+function toast(msg){const t=$('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2400)}
+function stats(){const v=$('source').value;$('charCount').textContent=[...v].length+' ký tự';$('lineCount').textContent=(v? v.split(/\\r\\n|\\r|\\n/).length:0)+' dòng';$('byteCount').textContent=new TextEncoder().encode(v).length+' byte';$('runBtn').disabled=!v.trim()}
+function setMode(m){mode=m;$('encodeTab').classList.toggle('active',m==='encode');$('decodeTab').classList.toggle('active',m==='decode');$('inputLabel').textContent=m==='encode'?'Văn bản cần mã hóa':'Chuỗi Base64 cần giải mã';$('source').placeholder=m==='encode'?'Nhập văn bản tại đây...':'Dán chuỗi Base64 tại đây...';$('runText').textContent=m==='encode'?'Mã hóa':'Giải mã';$('resultType').textContent='';stats()}
+function encodeUtf8(s){const bytes=new TextEncoder().encode(s);let binary='';for(let i=0;i<bytes.length;i+=0x8000)binary+=String.fromCharCode(...bytes.subarray(i,i+0x8000));return btoa(binary)}
+function decodeUtf8(s){const clean=s.replace(/\\s/g,'');if(!clean||!/^[A-Za-z0-9+/]*={0,2}$/.test(clean)||clean.length%4===1)throw Error('Chuỗi Base64 không hợp lệ. Vui lòng kiểm tra lại dữ liệu.');const bin=atob(clean);const bytes=Uint8Array.from(bin,c=>c.charCodeAt(0));return new TextDecoder('utf-8',{fatal:true}).decode(bytes)}
+function run(){try{const v=$('source').value;if(!v.trim())return;output=mode==='encode'?encodeUtf8(v):decodeUtf8(v);$('result').textContent=output;$('result').classList.remove('empty');$('resultType').textContent=mode==='encode'?'KẾT QUẢ BASE64':'VĂN BẢN ĐÃ GIẢI MÃ';$('swapBtn').disabled=false;$('copyBtn').disabled=false;$('downloadBtn').disabled=false;toast(mode==='encode'?'Mã hóa thành công!':'Giải mã thành công!')}catch(e){output='';$('result').textContent=e.message;$('result').classList.remove('empty');$('resultType').textContent='CÓ LỖI';$('swapBtn').disabled=true;$('copyBtn').disabled=true;$('downloadBtn').disabled=true;toast('Không thể xử lý dữ liệu')}}
+async function copy(){if(!output)return;try{await navigator.clipboard.writeText(output);toast('Đã sao chép kết quả!')}catch{const a=document.createElement('textarea');a.value=output;document.body.append(a);a.select();document.execCommand('copy');a.remove();toast('Đã sao chép kết quả!')}}
+function download(){if(!output)return;const blob=new Blob([output],{type:'text/plain;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=mode==='encode'?'base64-encoded.txt':'base64-decoded.txt';a.click();URL.revokeObjectURL(url);toast('Đã tạo tệp tải xuống!')}
+function reset(){ $('source').value='';output='';$('result').textContent='Nhập nội dung và chọn Mã hóa hoặc Giải mã để xem kết quả';$('result').classList.add('empty');$('resultType').textContent='';$('swapBtn').disabled=$('copyBtn').disabled=$('downloadBtn').disabled=true;stats()}
+$('source').addEventListener('input',stats);$('encodeTab').onclick=()=>setMode('encode');$('decodeTab').onclick=()=>setMode('decode');$('runBtn').onclick=run;$('copyBtn').onclick=copy;$('downloadBtn').onclick=download;$('resetBtn').onclick=reset;
+$('swapBtn').onclick=()=>{if(!output)return;$('source').value=output;setMode(mode==='encode'?'decode':'encode');output='';$('result').textContent='Nhấn nút thực hiện để xử lý nội dung mới';$('result').classList.add('empty');$('copyBtn').disabled=$('downloadBtn').disabled=$('swapBtn').disabled=true;stats()};
+$('shareBtn').onclick=$('shareBottom').onclick=async()=>{try{if(navigator.share)await navigator.share({title:'Công cụ mã hóa / giải mã Base64',text:'Công cụ Base64 miễn phí trên Tool-web',url:location.href});else{await navigator.clipboard.writeText(location.href);toast('Đã sao chép liên kết công cụ!')}}catch{}};
+$('themeBtn').onclick=()=>{document.body.classList.toggle('dark');$('themeBtn').innerHTML=document.body.classList.contains('dark')?'<i data-lucide="sun"></i>':'<i data-lucide="moon"></i>';lucide.createIcons()};
+$('favBtn').onclick=()=>{const b=$('favBtn');b.classList.toggle('selected');b.style.color=b.classList.contains('selected')?'#ef4444':'';toast(b.classList.contains('selected')?'Đã thêm vào yêu thích':'Đã bỏ khỏi yêu thích')};
+document.querySelectorAll('#stars button').forEach((b,i)=>b.onclick=()=>{document.querySelectorAll('#stars button').forEach((x,j)=>{x.textContent=j<=i?'★':'☆';x.classList.toggle('selected',j<=i)});toast('Cảm ơn bạn đã đánh giá!')});
+document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key==='Enter')run()});
+if(window.lucide)lucide.createIcons();stats();
+</script>
+</body></html>
