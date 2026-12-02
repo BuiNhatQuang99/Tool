@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#f7f9fc">
+<title>Công cụ tạo biểu thức Cron | Tool-web</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap');
+:root{--blue:#2563eb;--ink:#152238;--muted:#718096;--line:#e2e8f0;--surface:#fff;--bg:#f7f9fc}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:'Be Vietnam Pro',sans-serif}
+.topbar{height:76px;background:rgba(255,255,255,.94);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20;backdrop-filter:blur(14px)}
+.wrap{max-width:1450px;margin:auto;padding:0 28px}.brand{font-size:24px;font-weight:800;color:var(--blue);letter-spacing:-.7px;display:flex;align-items:center;gap:10px;text-decoration:none}
+.nav a{padding:12px 15px;border-radius:14px;color:#4b5870;text-decoration:none;font-weight:600;font-size:15px}.nav a.active,.nav a:hover{background:#eef5ff;color:var(--blue)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:20px;box-shadow:0 5px 20px rgba(15,35,70,.025)}
+.soft{background:#f8fafc;border:1px solid var(--line);border-radius:16px}
+.btn{border:0;border-radius:13px;padding:11px 18px;font:600 14px inherit;cursor:pointer;transition:.18s}
+.primary{background:var(--blue);color:white;box-shadow:0 5px 12px #2563eb25}.primary:hover{background:#1d4ed8;transform:translateY(-1px)}
+.secondary{background:#f1f5f9;color:#26364d}.secondary:hover{background:#e7edf5}
+.preset{border:1px solid var(--line);border-radius:999px;padding:9px 14px;background:#f8fafc;color:#34445d;font-size:13px;font-weight:600;cursor:pointer}
+.preset:hover,.preset.chosen{border-color:#8db8ff;background:#edf5ff;color:var(--blue)}
+.field{width:100%;border:1px solid var(--line);border-radius:13px;background:#f8fafc;padding:11px 13px;color:#1d2d45;outline:none;font:500 14px 'Be Vietnam Pro'}
+.field:focus{border-color:#70a5ff;box-shadow:0 0 0 3px #2563eb16;background:white}
+.mono{font-family:'JetBrains Mono',monospace}.blue{color:var(--blue)}
+.star{font-size:25px;color:#cbd5e1;cursor:pointer}.star.on{color:#f5b82e}
+.result{background:linear-gradient(135deg,#eff6ff,#f8fbff);border:1px solid #bfdbfe;border-radius:17px}
+.badge{display:inline-flex;align-items:center;gap:7px;color:#52708f;font-size:13px}
+.step{width:27px;height:27px;display:grid;place-items:center;border-radius:50%;background:#dbeafe;color:#2563eb;font-weight:700;font-size:13px;flex:none}
+.sideitem{display:block;padding:20px;border:1px solid var(--line);border-radius:18px;background:white;text-decoration:none;color:inherit;transition:.18s}
+.sideitem:hover{border-color:#93c5fd;box-shadow:0 7px 18px #1e40af12;transform:translateY(-2px)}
+.toast{position:fixed;bottom:24px;right:24px;background:#17243a;color:white;padding:13px 18px;border-radius:12px;box-shadow:0 8px 30px #0002;opacity:0;transform:translateY(12px);transition:.25s;z-index:50;pointer-events:none}.toast.show{opacity:1;transform:translateY(0)}
+.dark{--ink:#e6edf8;--muted:#9aabc2;--line:#29384e;--surface:#172438;--bg:#0e1726}.dark .topbar{background:#121e30}.dark .nav a{color:#bdc9da}.dark .nav a.active{background:#1d3558;color:#8db8ff}.dark .soft,.dark .field,.dark .preset,.dark .sideitem{background:#1c2a40;color:#e6edf8;border-color:#34445c}.dark .result{background:#192e4c;border-color:#315b91}.dark .secondary{background:#29384e;color:#e6edf8}.dark .text-muted{color:#9aabc2}
+@media(max-width:900px){.wrap{padding:0 17px}.nav{display:none}.layout{grid-template-columns:1fr!important}.side{display:none}.hero-title{font-size:34px!important}.field-grid{grid-template-columns:1fr 1fr!important}}
+@media(max-width:560px){.hero-title{font-size:29px!important}.field-grid{grid-template-columns:1fr!important}.wrap{padding:0 13px}.topbar{height:66px}}
+</style>
+</head>
+<body>
+<header class="topbar">
+ <div class="wrap h-full flex items-center justify-between gap-4">
+  <a class="brand" href="#"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M14.7 6.3a5 5 0 0 0-6.9 6.9L2 19l3 3 5.8-5.8a5 5 0 0 0 6.9-6.9L14 13l-3-3z"/></svg>Tool-web</a>
+  <nav class="nav flex items-center gap-1"><a href="#">Trang chủ</a><a class="active" href="#">Công cụ</a><a href="#">Danh mục</a><a href="#">Bài viết</a><a href="#">Yêu thích</a><a href="#">Giới thiệu</a><a href="#">Liên hệ</a></nav>
+  <div class="flex items-center gap-3"><div class="hidden md:flex items-center gap-2 rounded-full px-4 py-2" style="background:#f1f3f6;border:1px solid #e2e8f0;color:#8491a5">⌕ <span class="text-sm">Tìm kiếm công cụ...</span></div><button id="themeBtn" class="text-xl p-2 rounded-xl" title="Đổi giao diện">☾</button></div>
+ </div>
+</header>
+<main class="wrap" style="padding-top:54px;padding-bottom:70px">
+ <div class="text-sm mb-10" style="color:#718096">Trang chủ&nbsp; / &nbsp;Công cụ lập trình&nbsp; / &nbsp;<b style="color:var(--ink)">Trình tạo biểu thức Cron</b></div>
+ <div class="mb-5 text-sm" style="color:#718096">Thuộc danh mục <span class="rounded-full px-3 py-1 ml-1" style="background:#edf5ff;color:#2563eb;font-weight:600">Công cụ lập trình</span></div>
+ <section class="mb-7">
+  <div class="flex items-center gap-5 mb-4">
+   <div class="w-16 h-16 rounded-2xl grid place-items-center text-3xl" style="background:#dbeafe;color:#2563eb">⌘</div>
+   <div class="min-w-0"><div class="flex items-center gap-3 flex-wrap"><h1 class="hero-title text-4xl font-extrabold tracking-tight">Trình tạo biểu thức Cron</h1><button id="favBtn" class="rounded-xl px-3 py-2 text-xl" style="background:#f1f5f9;color:#94a3b8" title="Đánh dấu yêu thích">♡</button></div><p class="mt-1 text-lg" style="color:#718096">Tạo, kiểm tra và giải thích lịch chạy tác vụ tự động</p></div>
+  </div>
+  <p class="leading-7" style="color:#53657d">Tạo biểu thức Cron gồm 5 trường bằng cách chọn trực quan hoặc nhập thủ công. Công cụ sẽ kiểm tra cú pháp, diễn giải lịch chạy bằng tiếng Việt và hiển thị 5 thời điểm chạy tiếp theo để bạn kiểm tra trước khi sử dụng.</p>
+  <div class="flex gap-2 mt-3" id="rating"><button class="star">☆</button><button class="star">☆</button><button class="star">☆</button><button class="star">☆</button><button class="star">☆</button></div>
+ </section>
+ <div class="soft p-4 mb-4">
+  <div class="flex flex-wrap gap-x-6 gap-y-2 mb-2"><span class="badge">🛡️ Kết nối an toàn</span><span class="badge">🧪 Xử lý trực tiếp trên trình duyệt</span></div>
+  <p class="text-sm" style="color:#53657d">Biểu thức được tạo và kiểm tra ngay trên thiết bị của bạn. Không tải dữ liệu lên máy chủ.</p>
+ </div>
+ <div class="soft p-4 mb-7 flex items-center gap-2 text-sm" style="color:#718096">📅 <span>Nội dung được rà soát: 02/12/2026</span></div>
+ <div class="layout grid gap-8 items-start" style="grid-template-columns:minmax(0,1fr) 330px">
+  <div>
+   <section class="card p-6 md:p-7">
+    <div class="flex gap-2 mb-6"><button id="visualTab" class="btn primary">Tạo trực quan</button><button id="manualTab" class="btn secondary">Nhập thủ công</button></div>
+    <div id="visualPanel">
+     <div class="soft p-5 mb-6">
+      <div class="font-semibold mb-3">Mẫu lịch có sẵn</div>
+      <div class="flex flex-wrap gap-2" id="presets">
+       <button class="preset" data-cron="* * * * *">Mỗi phút</button><button class="preset" data-cron="0 * * * *">Mỗi giờ</button><button class="preset" data-cron="0 0 * * *">Mỗi ngày lúc 00:00</button><button class="preset" data-cron="0 12 * * *">Mỗi ngày lúc 12:00</button><button class="preset" data-cron="0 9 * * 1">Thứ Hai lúc 09:00</button><button class="preset" data-cron="0 0 1 * *">Ngày đầu tháng</button><button class="preset" data-cron="*/15 * * * *">Mỗi 15 phút</button><button class="preset" data-cron="*/30 * * * *">Mỗi 30 phút</button><button class="preset" data-cron="0 */6 * * *">Mỗi 6 giờ</button><button class="preset" data-cron="0 */12 * * *">Mỗi 12 giờ</button><button class="preset" data-cron="0 9 * * 1-5">Ngày làm việc lúc 09:00</button><button class="preset" data-cron="0 17 * * 1-5">Ngày làm việc lúc 17:00</button><button class="preset" data-cron="0 0 * * 0">Mỗi Chủ nhật</button><button class="preset" data-cron="0 0 * * 6">Mỗi thứ Bảy</button><button class="preset" data-cron="0 9,17 * * *">Hai lần mỗi ngày</button><button class="preset" data-cron="0 0 1 */3 *">Mỗi quý</button><button class="preset" data-cron="0 0 1 1 *">Mỗi năm</button>
+      </div>
+     </div>
+     <div class="grid field-grid gap-3 mb-6" style="grid-template-columns:repeat(5,minmax(0,1fr))">
+      <label class="text-sm font-semibold">Phút<select id="minute" class="field mt-2"><option value="*">Mỗi phút (*)</option><option value="0">00</option><option value="*/5">Mỗi 5 phút</option><option value="*/10">Mỗi 10 phút</option><option value="*/15">Mỗi 15 phút</option><option value="*/30">Mỗi 30 phút</option><option value="1">01</option><option value="5">05</option><option value="10">10</option><option value="15">15</option><option value="30">30</option><option value="45">45</option></select></label>
+      <label class="text-sm font-semibold">Giờ<select id="hour" class="field mt-2"><option value="*">Mỗi giờ (*)</option><option value="0">00 giờ</option><option value="*/2">Mỗi 2 giờ</option><option value="*/3">Mỗi 3 giờ</option><option value="*/6">Mỗi 6 giờ</option><option value="*/12">Mỗi 12 giờ</option><option value="6">06 giờ</option><option value="7">07 giờ</option><option value="8">08 giờ</option><option value="9">09 giờ</option><option value="12">12 giờ</option><option value="17">17 giờ</option><option value="18">18 giờ</option><option value="23">23 giờ</option></select></label>
+      <label class="text-sm font-semibold">Ngày<select id="day" class="field mt-2"><option value="*">Mỗi ngày (*)</option><option value="1">Ngày 1</option><option value="2">Ngày 2</option><option value="5">Ngày 5</option><option value="10">Ngày 10</option><option value="15">Ngày 15</option><option value="20">Ngày 20</option><option value="25">Ngày 25</option><option value="L">Ngày cuối tháng (L)</option></select></label>
+      <label class="text-sm font-semibold">Tháng<select id="month" class="field mt-2"><option value="*">Mỗi tháng (*)</option><option value="1">Tháng 1</option><option value="2">Tháng 2</option><option value="3">Tháng 3</option><option value="4">Tháng 4</option><option value="5">Tháng 5</option><option value="6">Tháng 6</option><option value="7">Tháng 7</option><option value="8">Tháng 8</option><option value="9">Tháng 9</option><option value="10">Tháng 10</option><option value="11">Tháng 11</option><option value="12">Tháng 12</option></select></label>
+      <label class="text-sm font-semibold">Thứ trong tuần<select id="weekday" class="field mt-2"><option value="*">Mỗi thứ (*)</option><option value="0">Chủ nhật</option><option value="1">Thứ Hai</option><option value="2">Thứ Ba</option><option value="3">Thứ Tư</option><option value="4">Thứ Năm</option><option value="5">Thứ Sáu</option><option value="6">Thứ Bảy</option><option value="1-5">Thứ Hai - Thứ Sáu</option></select></label>
+     </div>
+    </div>
+    <div id="manualPanel" class="hidden mb-6">
+     <label class="block font-semibold text-sm mb-2" for="manualInput">Nhập biểu thức Cron gồm 5 trường</label>
+     <input id="manualInput" class="field mono text-lg" value="* * * * *" spellcheck="false" placeholder="* * * * *">
+     <p class="text-xs mt-2" style="color:#718096">Thứ tự: phút · giờ · ngày · tháng · thứ trong tuần. Ví dụ: 0 9 * * 1-5</p>
+     <div class="soft p-4 mt-4 text-sm" style="color:#64748b">Hỗ trợ dấu *, số, khoảng (1-5), danh sách (1,3,5) và bước lặp (*/10). Mỗi trường phải nằm trong giới hạn hợp lệ.</div>
+    </div>
+    <div class="result p-5 mb-5">
+     <div class="flex flex-wrap justify-between items-center gap-3">
+      <div><div class="text-xs font-semibold uppercase tracking-wider mb-2" style="color:#718096">Biểu thức Cron của bạn</div><div id="cronOutput" class="mono text-2xl md:text-3xl font-bold blue tracking-wider">* * * * *</div></div>
+      <div class="flex gap-2"><button id="copyBtn" class="btn primary">Sao chép</button><button id="shareBtn" class="btn secondary">Chia sẻ</button></div>
+     </div>
+     <div id="description" class="mt-4 text-sm font-medium" style="color:#53657d">Chạy mỗi phút.</div>
+     <div id="validity" class="mt-3 text-sm font-semibold" style="color:#059669">✓ Biểu thức hợp lệ</div>
+    </div>
+    <div class="soft p-5">
+     <div class="flex items-center justify-between gap-2 mb-3"><h2 class="font-bold text-lg">5 lần chạy tiếp theo</h2><span class="text-xs" style="color:#718096">Theo giờ trên thiết bị</span></div>
+     <ol id="nextRuns" class="space-y-2 mono text-sm" style="color:#53657d"><li>Đang tính toán...</li></ol>
+    </div>
+    <div class="flex gap-3 mt-6"><button id="resetBtn" class="btn secondary">Đặt lại</button></div>
+   </section>
+   <div class="flex items-center gap-3 my-7" style="color:#718096">Thao tác: <button id="shareBottom" class="btn secondary">↗ Chia sẻ công cụ</button></div>
+   <section class="card p-6 md:p-7">
+    <h2 class="text-xl font-extrabold mb-5">Hướng dẫn sử dụng</h2>
+    <div class="space-y-4">
+     <div class="flex items-center gap-3"><span class="step">1</span><span>Chọn một mẫu lịch có sẵn hoặc tự chọn từng trường thời gian.</span></div>
+     <div class="flex items-center gap-3"><span class="step">2</span><span>Chuyển sang nhập thủ công nếu bạn đã có biểu thức Cron.</span></div>
+     <div class="flex items-center gap-3"><span class="step">3</span><span>Kiểm tra phần giải thích và các thời điểm chạy tiếp theo.</span></div>
+     <div class="flex items-center gap-3"><span class="step">4</span><span>Nhấn “Sao chép” để sử dụng biểu thức trong hệ thống lập lịch của bạn.</span></div>
+    </div>
+    <div class="soft p-4 mt-6 text-sm leading-6" style="color:#64748b"><b>Lưu ý:</b> Công cụ sử dụng định dạng Cron 5 trường phổ biến. Cách diễn giải ngày trong tháng và thứ trong tuần có thể khác nhau giữa các hệ thống lập lịch. Ký hiệu đặc biệt như L không được hỗ trợ khi nhập thủ công.</div>
+   </section>
+  </div>
+  <aside class="side">
+   <h3 class="font-bold text-sm tracking-wide mb-4" style="color:#718096">CÔNG CỤ LIÊN QUAN</h3>
+   <div class="space-y-4">
+    <a class="sideitem" href="#"><div class="w-12 h-12 rounded-xl grid place-items-center text-2xl mb-4" style="background:#dbeafe;color:#2563eb">{ }</div><b>Định dạng JSON</b><p class="text-sm mt-2" style="color:#718096">Định dạng, kiểm tra và làm đẹp dữ liệu JSON</p></a>
+    <a class="sideitem" href="#"><div class="w-12 h-12 rounded-xl grid place-items-center text-2xl mb-4" style="background:#dbeafe;color:#2563eb">⌘</div><b>Mã hóa và giải mã Base64</b><p class="text-sm mt-2" style="color:#718096">Chuyển đổi chuỗi Base64 nhanh chóng</p></a>
+    <a class="sideitem" href="#"><div class="w-12 h-12 rounded-xl grid place-items-center text-2xl mb-4" style="background:#dbeafe;color:#2563eb">◇</div><b>Tạo mã UUID</b><p class="text-sm mt-2" style="color:#718096">Tạo mã định danh UUID ngẫu nhiên</p></a>
+    <a class="sideitem" href="#"><div class="w-12 h-12 rounded-xl grid place-items-center text-2xl mb-4" style="background:#dbeafe;color:#2563eb">⌘</div><b>Nén CSS</b><p class="text-sm mt-2" style="color:#718096">Giảm dung lượng tệp CSS để tăng tốc tải trang</p></a>
+   </div>
+  </aside>
+ </div>
+</main>
+<div id="toast" class="toast"></div>
+<script>
+const ids=['minute','hour','day','month','weekday'];
+const ranges=[[0,59],[0,23],[1,31],[1,12],[0,7]];
+const names=['phút','giờ','ngày','tháng','thứ'];
+const weekdayNames=['Chủ nhật','Thứ Hai','Thứ Ba','Thứ Tư','Thứ Năm','Thứ Sáu','Thứ Bảy'];
+let mode='visual', currentCron='* * * * *';
+const $=id=>document.getElementById(id);
+function toast(msg){const t=$('toast');t.textContent=msg;t.classList.add('show');clearTimeout(window.toastTimer);window.toastTimer=setTimeout(()=>t.classList.remove('show'),2300)}
+function fields(){return ids.map(id=>$(id).value)}
+function setCron(expr){const p=expr.trim().split(/\s+/);if(p.length!==5)return false;ids.forEach((id,i)=>$(id).value=p[i]);$('manualInput').value=p.join(' ');update();return true}
+function parseField(s,min,max,weekday=false){
+ if(s==='*')return {ok:true,any:true,match:()=>true};
+ if(s==='L')return {ok:false};
+ const parts=s.split(',');
+ let vals=new Set();
+ for(const part of parts){
+  const m=part.match(/^(\*|\d+|\d+-\d+)(?:\/(\d+))?$/);if(!m)return {ok:false};
+  const step=m[2]?Number(m[2]):1;if(step<1)return {ok:false};
+  let a,b;if(m[1]==='*'){a=min;b=max}else if(m[1].includes('-')){[a,b]=m[1].split('-').map(Number)}else{a=Number(m[1]);b=a}
+  if(a<min||b>max||a>b)return {ok:false};
+  for(let n=a;n<=b;n+=step)vals.add(weekday&&n===7?0:n);
+ }
+ return {ok:true,any:false,match:n=>vals.has(weekday&&n===7?0:n)};
+}
+function validate(expr){
+ const p=expr.trim().split(/\s+/);if(p.length!==5)return {ok:false,msg:'Biểu thức phải có đúng 5 trường.'};
+ const parsed=p.map((s,i)=>parseField(s,ranges[i][0],ranges[i][1],i===4));
+ for(let i=0;i<5;i++)if(!parsed[i].ok)return {ok:false,msg:`Trường ${names[i]} không hợp lệ hoặc nằm ngoài giới hạn.`};
+ return {ok:true,parsed};
+}
+function describe(p){
+ const [mi,hr,dy,mo,wd]=p;
+ if(p.join(' ')==='* * * * *')return 'Chạy mỗi phút.';
+ if(mi.startsWith('*/')&&hr==='*'&&dy==='*'&&mo==='*'&&wd==='*')return `Chạy mỗi ${mi.slice(2)} phút.`;
+ if(mi==='0'&&hr.startsWith('*/')&&dy==='*'&&mo==='*'&&wd==='*')return `Chạy mỗi ${hr.slice(2)} giờ, vào phút thứ 0.`;
+ let time=hr==='*'?'mỗi giờ':`${hr.padStart(2,'0')}:${mi.padStart(2,'0')}`;
+ if(dy==='*'&&mo==='*'&&wd==='*')return mi==='0'&&hr!=='*'?`Chạy hằng ngày lúc ${time}.`:`Chạy theo phút ${mi}, giờ ${hr}.`;
+ if(wd==='1-5'&&dy==='*'&&mo==='*')return `Chạy từ thứ Hai đến thứ Sáu lúc ${time}.`;
+ if(wd!=='*'&&dy==='*'&&mo==='*'){let w=wd==='0'?'Chủ nhật':wd==='6'?'thứ Bảy':`thứ ${Number(wd)+1}`;return `Chạy vào ${w} lúc ${time}.`;}
+ if(dy!=='*'&&mo==='*')return `Chạy vào ngày ${dy} hằng tháng lúc ${time}.`;
+ if(dy==='*'&&mo!=='*')return `Chạy trong tháng ${mo} theo lịch đã chọn.`;
+ return `Chạy theo lịch: phút ${mi}, giờ ${hr}, ngày ${dy}, tháng ${mo}, thứ ${wd}.`;
+}
+function matches(date,parsed){
+ const vals=[date.getMinutes(),date.getHours(),date.getDate(),date.getMonth()+1,date.getDay()];
+ return parsed.every((f,i)=>f.match(vals[i]));
+}
+function nextTimes(parsed){
+ const out=[];let d=new Date();d.setSeconds(0,0);d.setMinutes(d.getMinutes()+1);
+ // Tìm tối đa 2 năm tiếp theo; tăng từng phút để xử lý chính xác các biểu thức phổ biến.
+ const limit=366*24*60*2;
+ for(let i=0;i<limit&&out.length<5;i++,d.setMinutes(d.getMinutes()+1)){
+  if(matches(d,parsed))out.push(new Date(d));
+ }
+ return out;
+}
+function update(){
+ let expr=mode==='manual'?$('manualInput').value.trim():fields().join(' ');
+ if(mode==='manual')$('manualInput').value=expr;
+ currentCron=expr;$('cronOutput').textContent=expr||'—';
+ const v=validate(expr);
+ if(!v.ok){$('validity').textContent='✕ '+v.msg;$('validity').style.color='#dc2626';$('description').textContent='Vui lòng kiểm tra lại biểu thức Cron.';$('nextRuns').innerHTML='<li>Chưa thể tính thời gian chạy.</li>';return}
+ $('validity').textContent='✓ Biểu thức hợp lệ';$('validity').style.color='#059669';
+ $('description').textContent=describe(expr.split(/\s+/));
+ const times=nextTimes(v.parsed);
+ $('nextRuns').innerHTML=times.length?times.map(d=>`<li class="flex items-center gap-3"><span class="step">✓</span><span>${d.toLocaleString('vi-VN',{weekday:'short',day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit',hour12:false})}</span></li>`).join(''):'<li>Không tìm thấy lần chạy trong khoảng 2 năm tới.</li>';
+ document.querySelectorAll('.preset').forEach(b=>b.classList.toggle('chosen',b.dataset.cron===expr));
+}
+function setMode(next){
+ mode=next;$('visualPanel').classList.toggle('hidden',next!=='visual');$('manualPanel').classList.toggle('hidden',next!=='manual');
+ $('visualTab').className='btn '+(next==='visual'?'primary':'secondary');$('manualTab').className='btn '+(next==='manual'?'primary':'secondary');
+ if(next==='manual')$('manualInput').value=currentCron;else{const p=currentCron.split(/\s+/);if(p.length===5)ids.forEach((id,i)=>{if([...$(id).options].some(o=>o.value===p[i]))$(id).value=p[i]});}
+ update();
+}
+ids.forEach(id=>$(id).addEventListener('change',()=>{if(mode==='visual')update()}));
+$('manualInput').addEventListener('input',update);
+$('visualTab').onclick=()=>setMode('visual');$('manualTab').onclick=()=>setMode('manual');
+document.querySelectorAll('.preset').forEach(b=>b.addEventListener('click',()=>{if(mode!=='visual')setMode('visual');setCron(b.dataset.cron)}));
+$('copyBtn').onclick=async()=>{if(!validate(currentCron).ok)return toast('Biểu thức chưa hợp lệ.');try{await navigator.clipboard.writeText(currentCron);toast('Đã sao chép biểu thức Cron!')}catch(e){toast('Trình duyệt không cho phép sao chép tự động.')}};
+function share(){if(navigator.share)navigator.share({title:'Biểu thức Cron',text:currentCron,url:location.href}).catch(()=>{});else{navigator.clipboard?.writeText(location.href+'?cron='+encodeURIComponent(currentCron));toast('Đã sao chép liên kết chia sẻ.')}}
+$('shareBtn').onclick=share;$('shareBottom').onclick=share;
+$('resetBtn').onclick=()=>{setMode('visual');setCron('* * * * *');toast('Đã đặt lại công cụ.')};
+$('themeBtn').onclick=()=>{document.body.classList.toggle('dark');$('themeBtn').textContent=document.body.classList.contains('dark')?'☀':'☾'};
+$('favBtn').onclick=()=>{$('favBtn').textContent=$('favBtn').textContent==='♡'?'♥':'♡';$('favBtn').style.color=$('favBtn').textContent==='♥'?'#ef476f':'#94a3b8';toast($('favBtn').textContent==='♥'?'Đã thêm vào yêu thích':'Đã bỏ yêu thích')};
+document.querySelectorAll('.star').forEach((s,i)=>s.onclick=()=>{document.querySelectorAll('.star').forEach((x,j)=>{x.classList.toggle('on',j<=i);x.textContent=j<=i?'★':'☆'});toast(`Cảm ơn bạn đã đánh giá ${i+1}/5 sao!`)});
+const q=new URLSearchParams(location.search).get('cron');if(q){$('manualInput').value=q;mode='manual';setMode('manual')}else update();
+</script>
+</body>
+</html>
