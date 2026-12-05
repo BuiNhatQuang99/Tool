@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kiểm tra ngữ pháp - Tool-web</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+:root{--blue:#2563eb;--ink:#172033;--muted:#64748b;--line:#e2e8f0;--panel:#fff;--bg:#f7f9fc}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+.topbar{height:78px;background:rgba(255,255,255,.94);border-bottom:1px solid #e8edf4;position:sticky;top:0;z-index:10;backdrop-filter:blur(12px)}
+.nav{max-width:1460px;height:100%;margin:auto;padding:0 28px;display:flex;align-items:center;gap:30px}
+.logo{font-size:24px;font-weight:800;color:var(--blue);white-space:nowrap;display:flex;align-items:center;gap:10px}
+.navlinks{display:flex;align-items:center;gap:8px}.navlinks a{padding:12px 15px;border-radius:16px;text-decoration:none;color:#475569;font-weight:550}.navlinks a.active{background:#eff6ff;color:var(--blue)}
+.search{margin-left:auto;border:1px solid var(--line);border-radius:16px;background:#f1f3f7;padding:10px 15px;color:#94a3b8;width:260px}
+.iconbtn{border:0;background:transparent;color:#64748b;font-size:24px;cursor:pointer}
+.wrap{max-width:1460px;margin:0 auto;padding:52px 28px 80px}
+.breadcrumb{color:#64748b;margin-bottom:38px}.breadcrumb b{color:#172033}
+.cluster{font-size:14px;color:#64748b;margin-bottom:18px}.pill{background:#eff6ff;color:#2563eb;padding:5px 13px;border-radius:20px;margin:0 7px;font-weight:600}
+.heading{display:flex;gap:20px;align-items:center;margin-bottom:24px}.mainicon{width:66px;height:66px;border-radius:20px;background:#dbeafe;color:#2563eb;display:grid;place-items:center;font-size:31px}
+h1{font-size:42px;line-height:1.15;margin:0;font-weight:800;letter-spacing:-1px}.subtitle{font-size:19px;color:#64748b;margin-top:6px}
+.desc{font-size:16px;line-height:1.7;color:#526176;margin:24px 0 12px}.stars{color:#cbd5e1;font-size:29px;letter-spacing:5px;margin:0 0 28px}
+.notice{border:1px solid #edf0f5;border-radius:17px;padding:17px 20px;margin:14px 0;background:rgba(255,255,255,.55);color:#64748b}
+.notice strong{color:#0f9f61;font-weight:600}.notice p{margin:8px 0 0;color:#526176}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:36px;margin-top:30px;align-items:start}
+.panel,.info-panel,.related-card{background:var(--panel);border:1px solid var(--line);border-radius:20px;box-shadow:0 3px 12px rgba(15,23,42,.025)}
+.panel{padding:28px}.fieldlabel{display:block;font-weight:650;color:#334155;margin-bottom:10px}
+textarea{width:100%;min-height:240px;resize:vertical;border:1px solid #dfe5ed;border-radius:19px;padding:18px;font:15px/1.7 ui-monospace,SFMono-Regular,monospace;color:#334155;background:#fbfcfe;outline:none;transition:.2s}
+textarea:focus,input:focus{border-color:#8bb7ff;box-shadow:0 0 0 4px #dbeafe}
+.stats{display:flex;gap:18px;flex-wrap:wrap;color:#94a3b8;font:13px ui-monospace,monospace;margin:12px 0 24px}
+.actions{display:flex;gap:10px;flex-wrap:wrap}
+button{cursor:pointer;border:0;border-radius:14px;padding:12px 19px;font-weight:650;font-size:14px;transition:.18s}
+button:hover{transform:translateY(-1px)}.primary{background:var(--blue);color:#fff;box-shadow:0 5px 12px #2563eb2c}.secondary{background:#f1f5f9;color:#334155}.outline{background:white;border:1px solid var(--line);color:#334155}
+.result{margin-top:22px;border:1px dashed #cbd5e1;border-radius:18px;padding:22px;background:#fbfcfe;min-height:76px;color:#94a3b8}
+.result.has{border-style:solid;background:#fff;color:#334155}
+.result-title{font-weight:750;font-size:18px;margin-bottom:12px;color:#172033}
+.issue{padding:13px 14px;border:1px solid #e8edf4;border-radius:13px;margin:9px 0;background:#fff}
+.issue-top{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.tag{font-size:11px;padding:4px 8px;border-radius:20px;background:#fff7ed;color:#c2410c;font-weight:700}
+.issue p{margin:7px 0;color:#64748b;font-size:14px}.suggest{color:#2563eb;font-weight:700}
+.side-title{font-size:16px;color:#64748b;font-weight:750;margin:3px 0 18px}
+.related-card{padding:22px;margin-bottom:14px;transition:.2s}.related-card:hover{border-color:#93c5fd;box-shadow:0 8px 22px #0f172a0b;transform:translateY(-2px)}
+.miniicon{width:48px;height:48px;border-radius:15px;background:#dbeafe;color:#2563eb;display:grid;place-items:center;font-size:23px;margin-bottom:16px}
+.related-card b{display:block;font-size:17px;margin-bottom:7px}.related-card p{color:#64748b;line-height:1.5;margin:0}
+.info-panel{padding:28px;margin-top:30px}.info-panel h2{font-size:23px;font-weight:800;margin:0 0 20px}
+.step{display:flex;align-items:center;gap:14px;margin:14px 0;color:#526176}.num{width:29px;height:29px;flex:none;border-radius:50%;background:#dbeafe;color:#2563eb;display:grid;place-items:center;font-weight:700}
+.toast{position:fixed;right:24px;bottom:24px;background:#172033;color:white;padding:13px 18px;border-radius:13px;box-shadow:0 8px 25px #0002;opacity:0;transform:translateY(10px);transition:.25s;pointer-events:none;z-index:30}.toast.show{opacity:1;transform:translateY(0)}
+body.dark{--bg:#0f172a;--panel:#172235;--ink:#e5edf8;--line:#334155;color:var(--ink)}body.dark .topbar{background:#111c2e;border-color:#334155}body.dark .navlinks a{color:#cbd5e1}body.dark .navlinks a.active{background:#1e3a5f;color:#93c5fd}body.dark .breadcrumb b,body.dark h1,body.dark .info-panel h2,body.dark .result-title{color:#f1f5f9}body.dark .desc,body.dark .subtitle,body.dark .notice p,body.dark .step,body.dark .related-card p{color:#a8b6ca}body.dark textarea,body.dark .result,body.dark .issue{background:#101b2c;color:#e2e8f0;border-color:#334155}body.dark .secondary{background:#26364d;color:#e2e8f0}body.dark .outline{background:#172235;color:#e2e8f0;border-color:#475569}body.dark .notice{background:#172235;border-color:#334155}
+@media(max-width:900px){.nav{gap:10px;padding:0 16px}.navlinks{display:none}.search{width:min(42vw,230px)}.wrap{padding:32px 17px 60px}.layout{grid-template-columns:1fr}.side{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.side-title{grid-column:1/-1}.related-card{margin:0}h1{font-size:32px}}
+@media(max-width:520px){.search{display:none}.heading{align-items:flex-start}.mainicon{width:54px;height:54px;flex:none}h1{font-size:27px}.panel{padding:17px}.side{grid-template-columns:1fr}.stars{font-size:24px}}
+</style>
+</head>
+<body>
+<header class="topbar"><nav class="nav">
+  <div class="logo"><span style="font-size:31px">⚒</span> Tool-web</div>
+  <div class="navlinks"><a href="#">Trang chủ</a><a class="active" href="#">Công cụ</a><a href="#">Danh mục</a><a href="#">Blog</a><a href="#">Yêu thích</a><a href="#">Giới thiệu</a><a href="#">Liên hệ</a></div>
+  <div class="search">⌕ &nbsp; Tìm kiếm công cụ...</div>
+  <button class="iconbtn" id="themeBtn" aria-label="Đổi giao diện">☾</button>
+</nav></header>
+
+<main class="wrap">
+  <div class="breadcrumb">Trang chủ &nbsp;/&nbsp; Viết và Ngôn ngữ &nbsp;/&nbsp; <b>Kiểm tra ngữ pháp</b></div>
+  <div class="cluster">Thuộc danh mục <span class="pill">Viết và Ngôn ngữ</span> công cụ</div>
+  <div class="heading"><div class="mainicon">☰</div><div><h1>Kiểm tra ngữ pháp</h1><div class="subtitle">Phát hiện và sửa lỗi ngữ pháp trong nội dung của bạn</div></div></div>
+  <p class="desc">Công cụ giúp rà soát một số lỗi chính tả và trình bày thường gặp như từ bị lặp, khoảng trắng sai vị trí và dấu câu chưa hợp lý. Bạn có thể xem gợi ý rồi tự quyết định chỉnh sửa. Việc kiểm tra cơ bản được thực hiện ngay trên trình duyệt.</p>
+  <div class="stars" aria-label="Đánh giá">☆ ☆ ☆ ☆ ☆</div>
+  <div class="notice"><strong>♧ Bảo mật HTTPS &nbsp; | &nbsp; ⚗ Xử lý ngay trên trình duyệt &nbsp; | &nbsp; ◉ Miễn phí sử dụng</strong><p>Nội dung bạn nhập được xử lý ngay trên thiết bị và không tự động gửi đến máy chủ của Tool-web.</p></div>
+
+  <div class="layout">
+    <section>
+      <div class="panel">
+        <label class="fieldlabel" for="sourceText">Nội dung cần kiểm tra</label>
+        <textarea id="sourceText" placeholder="Dán hoặc nhập nội dung của bạn vào đây..."></textarea>
+        <div class="stats"><span id="charCount">0 ký tự</span><span id="wordCount">0 từ</span><span id="lineCount">0 dòng</span></div>
+        <div class="actions">
+          <button class="primary" id="checkBtn">Kiểm tra nội dung</button>
+          <button class="outline" id="clearBtn">Xóa nội dung</button>
+          <button class="secondary" id="resetBtn">Đặt lại</button>
+        </div>
+        <div class="result" id="result" aria-live="polite">Nhập nội dung rồi nhấn “Kiểm tra nội dung” để xem các gợi ý chỉnh sửa.</div>
+      </div>
+      <div class="actions" style="align-items:center;margin:24px 0 0;color:#64748b">Thao tác: <button class="outline" id="shareBtn">♧ &nbsp; Chia sẻ</button></div>
+      <div class="info-panel"><h2>Cách sử dụng</h2>
+        <div class="step"><span class="num">1</span> Dán hoặc nhập văn bản vào khung nội dung</div>
+        <div class="step"><span class="num">2</span> Chọn “Kiểm tra nội dung” để rà soát</div>
+        <div class="step"><span class="num">3</span> Xem từng lỗi và đọc gợi ý chỉnh sửa</div>
+        <div class="step"><span class="num">4</span> Tự chỉnh sửa văn bản theo nhu cầu</div>
+      </div>
+      <div class="info-panel"><h2>Tính năng</h2>
+        <div class="step">✓ Phát hiện từ hoặc cụm từ bị lặp liên tiếp</div>
+        <div class="step">✓ Kiểm tra khoảng trắng trước và sau dấu câu</div>
+        <div class="step">✓ Nhận diện một số lỗi gõ phổ biến</div>
+        <div class="step">✓ Thống kê ký tự, số từ và số dòng</div>
+        <div class="step">✓ Xử lý cơ bản ngay trên trình duyệt</div>
+      </div>
+    </section>
+    <aside class="side"><div class="side-title">CÔNG CỤ LIÊN QUAN</div>
+      <div class="related-card"><div class="miniicon">☰</div><b>Kiểm tra chính tả</b><p>Tìm và sửa những lỗi chính tả thường gặp trong văn bản</p></div>
+      <div class="related-card"><div class="miniicon">▤</div><b>Kiểm tra đạo văn</b><p>Hỗ trợ rà soát nội dung có khả năng trùng lặp</p></div>
+      <div class="related-card"><div class="miniicon">✎</div><b>Tìm từ đồng nghĩa</b><p>Gợi ý các từ có nghĩa tương đương để làm phong phú câu chữ</p></div>
+      <div class="related-card"><div class="miniicon">文</div><b>Đếm từ</b><p>Thống kê số từ, ký tự và độ dài văn bản</p></div>
+    </aside>
+  </div>
+</main>
+<div class="toast" id="toast"></div>
+<script>
+const textBox=document.getElementById('sourceText'), result=document.getElementById('result'), toast=document.getElementById('toast');
+function notify(msg){toast.textContent=msg;toast.classList.add('show');setTimeout(()=>toast.classList.remove('show'),2300)}
+function stats(){const s=textBox.value;document.getElementById('charCount').textContent=s.length+' ký tự';document.getElementById('wordCount').textContent=(s.trim()?s.trim().split(/\s+/u).length:0)+' từ';document.getElementById('lineCount').textContent=(s? s.split(/\r\n|\r|\n/).length:0)+' dòng'}
+textBox.addEventListener('input',stats);
+function escapeHtml(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function checkText(){
+ const s=textBox.value; if(!s.trim()){notify('Vui lòng nhập nội dung trước khi kiểm tra.');textBox.focus();return}
+ const issues=[];
+ const add=(type,found,suggestion,detail)=>issues.push({type,found,suggestion,detail});
+ if(/ {2,}/.test(s)) add('Khoảng trắng','Nhiều dấu cách liên tiếp','Chỉ giữ một dấu cách','Văn bản có từ hai dấu cách liên tiếp trở lên.');
+ if(/\s+[,.;:!?]/.test(s)) add('Dấu câu','Có khoảng trắng trước dấu câu','Đặt dấu câu sát từ đứng trước','Thông thường không đặt dấu cách trước dấu phẩy, dấu chấm hoặc dấu hỏi.');
+ if(/[,.;:!?](?=[^\s"'”’)\]}])/u.test(s)) add('Dấu câu','Thiếu khoảng trắng sau dấu câu','Thêm một dấu cách sau dấu câu','Kiểm tra các vị trí dấu câu đang dính liền với từ tiếp theo.');
+ if(/[!?.,;:]{2,}/.test(s)) add('Dấu câu','Có nhiều dấu câu liên tiếp','Chỉ giữ dấu câu cần thiết','Một số dấu câu đang được lặp liên tiếp.');
+ const repeated=s.match(/\b([\p{L}\p{M}]+)(\s+\1\b)/giu);
+ if(repeated) add('Từ bị lặp', [...new Set(repeated.map(x=>x.trim()))].join(', '),'Xóa từ bị lặp','Có từ xuất hiện hai lần liên tiếp.');
+ const common=[['sữ dụng','sử dụng'],['xữ lý','xử lý'],['sắp sếp','sắp xếp'],['xắp xếp','sắp xếp'],['chuẩn đoán','chẩn đoán'],['tham quan quan','tham quan']];
+ for(const [wrong,right] of common){if(s.toLocaleLowerCase('vi').includes(wrong))add('Có thể sai chính tả',wrong,right,'Đây là một lỗi gõ thường gặp; hãy kiểm tra lại ngữ cảnh trước khi sửa.')}
+ result.classList.add('has');
+ if(!issues.length){result.innerHTML='<div class="result-title">✓ Chưa phát hiện lỗi phổ biến</div><p>Văn bản không có các lỗi định dạng cơ bản mà công cụ hiện hỗ trợ. Bạn vẫn nên đọc lại để kiểm tra ngữ nghĩa và cách diễn đạt.</p>';return}
+ result.innerHTML='<div class="result-title">Đã tìm thấy '+issues.length+' gợi ý cần xem lại</div>'+issues.map((x,i)=>'<div class="issue"><div class="issue-top"><span class="tag">'+escapeHtml(x.type)+'</span><b>'+escapeHtml(x.found)+'</b></div><p>'+escapeHtml(x.detail)+'</p><div>Gợi ý: <span class="suggest">'+escapeHtml(x.suggestion)+'</span></div></div>').join('');
+}
+document.getElementById('checkBtn').addEventListener('click',checkText);
+document.getElementById('clearBtn').addEventListener('click',()=>{textBox.value='';stats();result.classList.remove('has');result.textContent='Nội dung đã được xóa. Hãy nhập văn bản mới để tiếp tục.';notify('Đã xóa nội dung.')});
+document.getElementById('resetBtn').addEventListener('click',()=>{textBox.value='';stats();result.classList.remove('has');result.textContent='Nhập nội dung rồi nhấn “Kiểm tra nội dung” để xem các gợi ý chỉnh sửa.';notify('Đã đặt lại công cụ.')});
+document.getElementById('shareBtn').addEventListener('click',async()=>{try{if(navigator.share)await navigator.share({title:'Công cụ kiểm tra ngữ pháp',url:location.href});else{await navigator.clipboard.writeText(location.href);notify('Đã sao chép liên kết.')}}catch(e){}});
+document.getElementById('themeBtn').addEventListener('click',()=>{document.body.classList.toggle('dark');document.getElementById('themeBtn').textContent=document.body.classList.contains('dark')?'☀':'☾'});
+stats();
+</script>
+</body>
+</html>
