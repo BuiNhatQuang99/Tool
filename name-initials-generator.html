@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Name Initials Generator</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--blue:#2563eb;--ink:#172033;--muted:#748094;--line:#e5eaf1;--surface:#fff;--page:#f7f9fc}
+*{box-sizing:border-box}body{margin:0;background:var(--page);color:var(--ink);font-family:Inter,system-ui,sans-serif}
+header{height:76px;background:rgba(255,255,255,.94);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20;backdrop-filter:blur(12px)}
+.nav{max-width:1450px;height:100%;margin:auto;padding:0 28px;display:flex;align-items:center;gap:28px}
+.brand{font-size:24px;font-weight:800;color:var(--blue);display:flex;align-items:center;gap:10px;white-space:nowrap}
+.brand-mark{width:34px;height:34px;border:3px solid var(--blue);border-radius:10px;display:grid;place-items:center;font-size:19px}
+.navlinks{display:flex;gap:8px;align-items:center}.navlinks a{padding:11px 15px;border-radius:14px;text-decoration:none;color:#475467;font-weight:600;font-size:15px}.navlinks a.active{background:#edf5ff;color:var(--blue)}
+.search{margin-left:auto;border:1px solid var(--line);border-radius:15px;padding:10px 14px;color:#98a2b3;background:#f8fafc;min-width:230px}
+.theme{border:0;background:transparent;font-size:23px;cursor:pointer;color:#667085}
+.container{max-width:1450px;margin:0 auto;padding:48px 28px 70px}
+.crumb{color:#7b8797;font-size:15px;margin-bottom:42px}.crumb b{color:#172033;font-weight:600}
+.cluster{font-size:13px;color:#7b8797;margin-bottom:16px}.cluster span{background:#edf5ff;color:var(--blue);padding:5px 12px;border-radius:20px;margin:0 5px}
+.heading{display:flex;align-items:center;gap:18px;margin-bottom:8px}.appicon{width:68px;height:68px;border-radius:20px;background:#dcecff;color:var(--blue);display:grid;place-items:center;font-size:31px}
+h1{font-size:42px;line-height:1.15;margin:0;font-weight:800;letter-spacing:-1.2px}.subtitle{font-size:18px;color:#7b8797;margin:6px 0 22px}
+.desc{font-size:15px;line-height:1.8;color:#526071;margin:0 0 12px}.stars{font-size:26px;letter-spacing:7px;color:#cbd2dc;margin-bottom:24px}
+.privacy{border:1px solid #edf0f4;border-radius:17px;padding:16px 20px;margin:0 0 28px;background:rgba(255,255,255,.55)}
+.privacy-top{font-size:13px;color:#667085;display:flex;gap:18px;align-items:center;margin-bottom:8px}.privacy-top strong{color:#16a36a;font-weight:600}.privacy p{margin:0;color:#536171;font-size:15px}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:30px;align-items:start}
+.panel,.how,.related-card{background:var(--surface);border:1px solid var(--line);border-radius:20px;box-shadow:0 4px 18px rgba(16,24,40,.025)}
+.panel{padding:28px}.field-label{font-size:15px;font-weight:600;display:block;margin:0 0 10px;color:#344054}
+input[type=text],select{width:100%;height:50px;border:1px solid #dfe5ed;border-radius:14px;padding:0 16px;font:inherit;color:#344054;background:#fff;outline:none}
+input[type=text]:focus,select:focus{border-color:#4385f5;box-shadow:0 0 0 3px rgba(37,99,235,.12)}
+.section{margin-top:24px}.choices{display:flex;flex-wrap:wrap;gap:10px}
+.choice{border:1px solid transparent;border-radius:13px;background:#f1f3f6;padding:11px 18px;font-weight:600;color:#475467;cursor:pointer;transition:.18s}
+.choice:hover{border-color:#b9d3ff}.choice.active{background:var(--blue);color:white;box-shadow:0 5px 12px rgba(37,99,235,.18)}
+.color-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}.color-row{display:flex;gap:9px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+.swatch{width:36px;height:36px;border-radius:50%;border:2px solid rgba(0,0,0,.08);cursor:pointer;padding:0}.swatch.selected{outline:2px solid #4385f5;outline-offset:3px}
+.color-code{display:flex;align-items:center;gap:10px}.color-code input{height:40px;flex:1}
+.color-preview{width:34px;height:28px;border:1px solid #cbd5e1}
+.select-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.preview-wrap{margin-top:26px;border:1px dashed #d8dee8;border-radius:18px;min-height:185px;padding:25px;display:grid;place-items:center;background:linear-gradient(135deg,#fbfdff,#f7faff);overflow:hidden}
+.preview-empty{color:#98a2b3;text-align:center;font-size:15px}
+.initials{display:flex;align-items:center;justify-content:center;font-weight:800;line-height:1;letter-spacing:1px;box-shadow:0 10px 28px rgba(15,23,42,.12);transition:.2s;max-width:100%;overflow-wrap:anywhere}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+.btn{border:1px solid #dfe5ed;border-radius:13px;padding:12px 18px;background:#fff;color:#344054;font-weight:600;cursor:pointer}
+.btn.primary{background:var(--blue);border-color:var(--blue);color:white}.btn:hover{filter:brightness(.97);transform:translateY(-1px)}
+.action-line{margin:24px 0 26px;color:#7b8797;display:flex;align-items:center;gap:14px}.share{padding:11px 18px;border:1px solid var(--line);border-radius:14px;background:#fff;color:#344054;cursor:pointer;font-weight:600}
+.how{padding:25px 28px}.how h2{font-size:23px;margin:0 0 18px}.steps{display:grid;gap:14px}.step{display:flex;align-items:center;gap:14px;color:#596678}.num{width:29px;height:29px;border-radius:50%;display:grid;place-items:center;background:#e2efff;color:var(--blue);font-weight:700;font-size:13px;flex:none}
+.sidebar h3{font-size:15px;color:#667085;margin:4px 0 18px;font-weight:700;letter-spacing:.3px}.related-card{padding:22px;margin-bottom:14px}.mini-icon{width:48px;height:48px;border-radius:15px;background:#e2efff;color:var(--blue);display:grid;place-items:center;font-size:23px;margin-bottom:15px}.related-card b{display:block;margin-bottom:8px}.related-card p{color:#7b8797;margin:0;line-height:1.55;font-size:14px}
+.toast{position:fixed;right:24px;bottom:24px;background:#172033;color:white;padding:13px 18px;border-radius:12px;box-shadow:0 8px 25px #0002;opacity:0;transform:translateY(10px);transition:.2s;pointer-events:none;z-index:50}.toast.show{opacity:1;transform:translateY(0)}
+body.dark{--ink:#edf2f8;--muted:#aab5c5;--line:#303b4b;--surface:#182231;--page:#101824;color:var(--ink)}
+body.dark header{background:rgba(16,24,36,.94)}body.dark .navlinks a{color:#c5cfdd}body.dark .navlinks a.active{background:#1d3557;color:#8dbaff}body.dark .search,body.dark input[type=text],body.dark select,body.dark .btn,body.dark .share{background:#202d3e;color:#e7edf5;border-color:#39475a}body.dark .choice{background:#273447;color:#d5deea}body.dark .choice.active{background:var(--blue);color:white}body.dark .privacy,body.dark .preview-wrap{background:#172333;border-color:#344256}body.dark .desc,body.dark .privacy p,body.dark .related-card p,body.dark .step{color:#aab5c5}
+@media(max-width:1000px){.layout{grid-template-columns:1fr}.sidebar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.sidebar h3{grid-column:1/-1}.related-card{margin:0}}
+@media(max-width:720px){.nav{padding:0 16px}.navlinks{display:none}.search{min-width:0;width:42%;font-size:12px}.container{padding:28px 16px 50px}.crumb{margin-bottom:28px}.heading{gap:12px}.appicon{width:54px;height:54px}h1{font-size:29px}.subtitle{font-size:15px}.panel{padding:18px}.color-grid,.select-grid{grid-template-columns:1fr}.sidebar{grid-template-columns:1fr}.privacy{padding:14px}.privacy-top{flex-wrap:wrap}.stars{margin-bottom:18px}}
+</style>
+</head>
+<body>
+<header><div class="nav">
+  <div class="brand"><span class="brand-mark">✦</span> Tool-web</div>
+  <nav class="navlinks"><a href="#">Trang chủ</a><a class="active" href="#">Công cụ</a><a href="#">Danh mục</a><a href="#">Bài viết</a><a href="#">Yêu thích</a><a href="#">Giới thiệu</a><a href="#">Liên hệ</a></nav>
+  <div class="search">⌕ &nbsp; Tìm kiếm công cụ...</div>
+  <button class="theme" id="themeBtn" title="Đổi giao diện">☾</button>
+</div></header>
+
+<main class="container">
+  <div class="crumb">Trang chủ &nbsp;/&nbsp; Công cụ văn bản &nbsp;/&nbsp; <b>Tạo chữ cái tên</b></div>
+  <div class="cluster">Thuộc nhóm <span>Công cụ văn bản</span> cụm công cụ</div>
+  <div class="heading"><div class="appicon">☰</div><div><h1>Tạo chữ cái tên</h1><div class="subtitle">Tạo chữ viết tắt cách điệu từ bất kỳ tên nào</div></div></div>
+  <p class="desc">Nhập họ tên để tạo chữ cái viết tắt với nhiều kiểu khung và màu sắc khác nhau. Bạn có thể tùy chỉnh hình dạng, màu nền, màu chữ, phông chữ và kích thước để tạo dấu ấn riêng. Mọi thao tác được xử lý trực tiếp trên trình duyệt.</p>
+  <div class="stars" aria-label="Đánh giá">☆ ☆ ☆ ☆ ☆</div>
+  <div class="privacy"><div class="privacy-top"><strong>♧ Bảo mật HTTPS</strong><span>│</span><strong>♧ Xử lý ngay trên trình duyệt</strong></div><p>Dữ liệu của bạn không được tải lên máy chủ. Công cụ hoạt động trực tiếp trên thiết bị của bạn.</p></div>
+
+  <div class="layout">
+    <section>
+      <div class="panel">
+        <label class="field-label" for="fullName">Họ và tên</label>
+        <input id="fullName" type="text" placeholder="Ví dụ: Nguyễn Văn An" autocomplete="off">
+
+        <div class="section"><div class="field-label">Kiểu khung</div>
+          <div class="choices" id="shapeChoices">
+            <button class="choice active" data-shape="circle">Hình tròn</button><button class="choice" data-shape="square">Hình vuông</button><button class="choice" data-shape="diamond">Hình thoi</button><button class="choice" data-shape="ring">Vòng tròn</button><button class="choice" data-shape="text">Chữ thường</button><button class="choice" data-shape="hexagon">Lục giác</button><button class="choice" data-shape="pill">Viên thuốc</button>
+          </div>
+        </div>
+
+        <div class="section color-grid">
+          <div><div class="field-label">Màu nền</div><div class="color-row" id="bgSwatches"></div><div class="color-code"><div class="color-preview" id="bgPreview"></div><input type="text" id="bgHex" value="#6366f1" aria-label="Mã màu nền"></div></div>
+          <div><div class="field-label">Màu chữ</div><div class="color-row" id="textSwatches"></div><div class="color-code"><div class="color-preview" id="textPreview"></div><input type="text" id="textHex" value="#ffffff" aria-label="Mã màu chữ"></div></div>
+        </div>
+
+        <div class="section select-grid">
+          <div><label class="field-label" for="fontSelect">Phông chữ</label><select id="fontSelect"><option value="Inter">Inter</option><option value="Arial">Arial</option><option value="Georgia">Georgia</option><option value="Verdana">Verdana</option><option value="Trebuchet MS">Trebuchet MS</option><option value="Courier New">Courier New</option></select></div>
+          <div><label class="field-label" for="sizeSelect">Kích thước xem trước</label><select id="sizeSelect"><option value="160">160 px</option><option value="192">192 px</option><option value="256" selected>256 px</option><option value="320">320 px</option><option value="384">384 px</option></select></div>
+        </div>
+
+        <div class="preview-wrap" id="previewWrap"><div class="preview-empty">Nhập họ tên ở trên để tạo chữ viết tắt.</div></div>
+        <div class="actions"><button class="btn primary" id="downloadBtn">↓ Tải ảnh PNG</button><button class="btn" id="copyBtn">▣ Sao chép chữ</button><button class="btn" id="clearBtn">Xóa nội dung</button><button class="btn" id="resetBtn">Đặt lại</button></div>
+      </div>
+      <div class="action-line">Thao tác: <button class="share" id="shareBtn">♧ &nbsp; Chia sẻ</button></div>
+      <div class="how"><h2>Hướng dẫn sử dụng</h2><div class="steps">
+        <div class="step"><span class="num">1</span> Nhập họ và tên đầy đủ vào ô phía trên.</div>
+        <div class="step"><span class="num">2</span> Chọn kiểu khung phù hợp với sở thích.</div>
+        <div class="step"><span class="num">3</span> Tùy chỉnh màu nền, màu chữ, phông chữ và kích thước.</div>
+        <div class="step"><span class="num">4</span> Tải ảnh PNG hoặc sao chép chữ viết tắt để sử dụng.</div>
+      </div></div>
+    </section>
+
+    <aside class="sidebar"><h3>CÔNG CỤ LIÊN QUAN</h3>
+      <div class="related-card"><div class="mini-icon">☰</div><b>Đếm từ</b><p>Đếm số từ, ký tự, câu và đoạn văn trong văn bản.</p></div>
+      <div class="related-card"><div class="mini-icon">≋</div><b>So sánh văn bản</b><p>So sánh hai đoạn văn bản và làm nổi bật phần khác nhau.</p></div>
+      <div class="related-card"><div class="mini-icon">⌘</div><b>Mã hóa thực thể HTML</b><p>Mã hóa hoặc giải mã các ký tự đặc biệt trong HTML.</p></div>
+      <div class="related-card"><div class="mini-icon">Aa</div><b>Chuyển đổi kiểu chữ</b><p>Chuyển văn bản thành chữ hoa, chữ thường hoặc viết hoa đầu từ.</p></div>
+    </aside>
+  </div>
+</main>
+<div class="toast" id="toast"></div>
+<script>
+const $=id=>document.getElementById(id);
+let shape='circle', bg='#6366f1', fg='#ffffff';
+const bgColors=['#6366f1','#0ea5e9','#10b981','#f59e0b','#ef4444','#8b5cf6','#ec4899','#1e293b'];
+const fgColors=['#ffffff','#000000','#1e293b','#f8fafc','#fbbf24','#34d399','#f87171','#a78bfa'];
+function makeSwatches(id,colors,kind){const root=$(id);colors.forEach(color=>{const b=document.createElement('button');b.className='swatch';b.style.background=color;b.title=color;b.addEventListener('click',()=>setColor(kind,color));root.appendChild(b)});refreshSwatches()}
+function setColor(kind,color){if(!/^#[0-9a-f]{6}$/i.test(color))return;if(kind==='bg'){bg=color;$('bgHex').value=color;$('bgPreview').style.background=color}else{fg=color;$('textHex').value=color;$('textPreview').style.background=color}refreshSwatches();render()}
+function refreshSwatches(){document.querySelectorAll('#bgSwatches .swatch').forEach(b=>b.classList.toggle('selected',b.title.toLowerCase()===bg.toLowerCase()));document.querySelectorAll('#textSwatches .swatch').forEach(b=>b.classList.toggle('selected',b.title.toLowerCase()===fg.toLowerCase()))}
+makeSwatches('bgSwatches',bgColors,'bg');makeSwatches('textSwatches',fgColors,'fg');$('bgPreview').style.background=bg;$('textPreview').style.background=fg;
+$('bgHex').addEventListener('change',e=>setColor('bg',e.target.value));$('textHex').addEventListener('change',e=>setColor('fg',e.target.value));
+function initials(name){return name.trim().split(/\s+/).filter(Boolean).map(w=>Array.from(w)[0]).join('').toLocaleUpperCase('vi-VN').slice(0,4)}
+function render(){const name=$('fullName').value, value=initials(name), wrap=$('previewWrap');wrap.innerHTML='';if(!value){wrap.innerHTML='<div class="preview-empty">Nhập họ tên ở trên để tạo chữ viết tắt.</div>';return}
+const size=Number($('sizeSelect').value), el=document.createElement('div');el.className='initials';el.textContent=value;el.style.width=size+'px';el.style.height=size+'px';el.style.fontSize=Math.max(28,size*.34)+'px';el.style.background=shape==='text'?'transparent':bg;el.style.color=fg;el.style.fontFamily=$('fontSelect').value+', sans-serif';
+switch(shape){case'circle':el.style.borderRadius='50%';break;case'square':el.style.borderRadius='18px';break;case'diamond':el.style.borderRadius='18px';el.style.transform='rotate(45deg) scale(.72)';el.firstChild;break;case'ring':el.style.borderRadius='50%';el.style.border='12px solid '+bg;el.style.background='transparent';el.style.boxShadow='none';break;case'text':el.style.boxShadow='none';el.style.width='auto';el.style.height='auto';el.style.padding='20px';el.style.fontSize=Math.max(38,size*.38)+'px';break;case'hexagon':el.style.clipPath='polygon(25% 6%,75% 6%,100% 50%,75% 94%,25% 94%,0 50%)';break;case'pill':el.style.borderRadius='999px';el.style.width=size*1.35+'px';break}
+if(shape==='diamond'){const inner=document.createElement('span');inner.textContent=value;inner.style.transform='rotate(-45deg)';el.textContent='';el.appendChild(inner)}
+wrap.appendChild(el)}
+$('fullName').addEventListener('input',render);$('fontSelect').addEventListener('change',render);$('sizeSelect').addEventListener('change',render);
+document.querySelectorAll('#shapeChoices .choice').forEach(b=>b.addEventListener('click',()=>{shape=b.dataset.shape;document.querySelectorAll('#shapeChoices .choice').forEach(x=>x.classList.toggle('active',x===b));render()}));
+function notify(msg){const t=$('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2300)}
+$('clearBtn').onclick=()=>{$('fullName').value='';render();notify('Đã xóa nội dung.')};
+$('resetBtn').onclick=()=>{$('fullName').value='';shape='circle';bg='#6366f1';fg='#ffffff';$('fontSelect').value='Inter';$('sizeSelect').value='256';document.querySelectorAll('#shapeChoices .choice').forEach(b=>b.classList.toggle('active',b.dataset.shape==='circle'));$('bgHex').value=bg;$('textHex').value=fg;$('bgPreview').style.background=bg;$('textPreview').style.background=fg;refreshSwatches();render();notify('Đã khôi phục thiết lập ban đầu.')};
+$('copyBtn').onclick=async()=>{const v=initials($('fullName').value);if(!v)return notify('Vui lòng nhập họ và tên trước.');try{await navigator.clipboard.writeText(v);notify('Đã sao chép chữ viết tắt.')}catch(e){notify('Trình duyệt không hỗ trợ sao chép tự động.')}};
+$('downloadBtn').onclick=()=>{const v=initials($('fullName').value);if(!v)return notify('Vui lòng nhập họ và tên trước.');const size=Number($('sizeSelect').value),canvas=document.createElement('canvas'),ctx=canvas.getContext('2d'),w=shape==='pill'?size*1.35:size;canvas.width=w*2;canvas.height=size*2;ctx.scale(2,2);ctx.fillStyle=bg;ctx.strokeStyle=bg;ctx.lineWidth=10;
+ctx.save();if(shape==='circle'||shape==='ring'){ctx.beginPath();ctx.arc(w/2,size/2,size/2-5,0,Math.PI*2);if(shape==='ring'){ctx.lineWidth=12;ctx.stroke()}else ctx.fill()}else if(shape==='square'){ctx.beginPath();ctx.roundRect(5,5,w-10,size-10,18);ctx.fill()}else if(shape==='pill'){ctx.beginPath();ctx.roundRect(4,4,w-8,size-8,size/2);ctx.fill()}else if(shape==='hexagon'){ctx.beginPath();ctx.moveTo(w*.25,5);ctx.lineTo(w*.75,5);ctx.lineTo(w-5,size/2);ctx.lineTo(w*.75,size-5);ctx.lineTo(w*.25,size-5);ctx.lineTo(5,size/2);ctx.closePath();ctx.fill()}else if(shape==='diamond'){ctx.translate(w/2,size/2);ctx.rotate(Math.PI/4);ctx.fillRect(-size*.34,-size*.34,size*.68,size*.68)}ctx.restore();
+ctx.fillStyle=fg;ctx.font=`800 ${Math.max(28,size*.34)}px ${$('fontSelect').value}`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(v,w/2,size/2,w*.85);if(shape==='text'){ctx.clearRect(0,0,w,size);ctx.fillStyle=fg;ctx.font=`800 ${Math.max(38,size*.38)}px ${$('fontSelect').value}`;ctx.fillText(v,w/2,size/2,w*.95)}
+canvas.toBlob(blob=>{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='name-initials.png';a.click();URL.revokeObjectURL(a.href);notify('Đã tạo ảnh PNG.')})};
+$('shareBtn').onclick=async()=>{try{await navigator.clipboard.writeText(location.href);notify('Đã sao chép liên kết trang.')}catch(e){notify('Hãy sao chép liên kết trên thanh địa chỉ để chia sẻ.')}};
+$('themeBtn').onclick=()=>{document.body.classList.toggle('dark');$('themeBtn').textContent=document.body.classList.contains('dark')?'☀':'☾'};
+render();
+</script>
+</body></html>
